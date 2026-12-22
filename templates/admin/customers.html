@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% set page_title = 'Pelanggan Toko' %}
+{% block body %}
+<div class="admin-wrapper">
+  {% include 'partials/admin_sidebar.html' %}
+  <div class="admin-main">
+    <header class="admin-topbar"><h1 class="admin-page-title">Pelanggan Toko</h1></header>
+    <div class="admin-content">
+      <div class="rf-card mb-3 p-3"><form method="GET" class="d-flex gap-2"><input type="text" name="search" class="rf-input" placeholder="Nama, email, atau telepon..." value="{{ search }}"><button class="btn-rf-primary" style="padding:.7rem 1.5rem;">Cari</button></form></div>
+      <div class="rf-card"><table class="rf-table">
+        <thead><tr><th>Pelanggan</th><th>Kontak</th><th>Total Booking</th><th>Aktif</th><th>Status</th></tr></thead>
+        <tbody>
+          {% if not customers %}<tr><td colspan="5" class="text-center py-4" style="color:var(--gray-400);">Belum ada pelanggan di toko ini.</td></tr>{% endif %}
+          {% for c in customers %}
+          <tr><td><strong>{{ c.name }}</strong><div style="font-size:.75rem;color:var(--gray-400);">{{ c.email }}</div></td><td>{{ c.phone or '-' }}</td><td><strong>{{ c.booking_count }}</strong></td><td>{{ c.active_rentals }}</td><td><span class="status-badge {{ 'status-active' if c.is_active else 'status-cancelled' }}">{{ 'Aktif' if c.is_active else 'Nonaktif' }}</span></td></tr>
+          {% endfor %}
+        </tbody>
+      </table></div>
+    </div>
+  </div>
+</div>
+{% endblock %}

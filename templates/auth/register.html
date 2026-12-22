@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% set page_title = 'Daftar Pelanggan' %}
+{% block body %}
+<div class="auth-wrapper">
+  <div class="container">
+    <div class="row justify-content-center align-items-center min-vh-100 py-5">
+      <div class="col-lg-5 col-md-8">
+        <div class="auth-card">
+          <h2 class="auth-title">Buat Akun Pelanggan</h2>
+          <p class="auth-subtitle">Sudah punya akun? <a href="{{ url_for('auth.login') }}">Masuk</a> · Punya bisnis rental? <a href="{{ url_for('auth.register_tenant_view') }}">Buka Toko</a></p>
+          {% if errors %}<div class="alert alert-danger">{% for e in errors %}{{ e }}<br>{% endfor %}</div>{% endif %}
+          <form method="POST">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="mb-3"><label class="rf-label">Nama Lengkap</label><input type="text" name="name" class="rf-input" required value="{{ request.form.get('name','') }}"></div>
+            <div class="mb-3"><label class="rf-label">Email</label><input type="email" name="email" class="rf-input" required value="{{ request.form.get('email','') }}"></div>
+            <div class="mb-3"><label class="rf-label">Nomor Telepon</label><input type="tel" name="phone" class="rf-input" required value="{{ request.form.get('phone','') }}"></div>
+            <div class="mb-3"><label class="rf-label">Alamat</label><textarea name="address" class="rf-input" rows="2">{{ request.form.get('address','') }}</textarea></div>
+            <div class="mb-3"><label class="rf-label">Password</label><input type="password" name="password" class="rf-input" required placeholder="Min. 8 karakter"></div>
+            <div class="mb-4"><label class="rf-label">Konfirmasi Password</label><input type="password" name="confirm_password" class="rf-input" required></div>
+            <button type="submit" class="btn-rf-primary w-100"><i class="bi bi-person-plus"></i> Buat Akun</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

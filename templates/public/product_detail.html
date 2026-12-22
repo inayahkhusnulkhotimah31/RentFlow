@@ -1,0 +1,106 @@
+{% extends 'base.html' %}
+{% set page_title = product.name %}
+{% block body %}
+{% include 'partials/navbar.html' %}
+<div style="padding-top:80px;min-height:100vh;background:var(--gray-50);">
+  <div class="bg-white border-bottom py-3">
+    <div class="container">
+      <nav><ol class="breadcrumb mb-0" style="font-size:.85rem;">
+        <li class="breadcrumb-item"><a href="{{ url_for('public.index') }}">Beranda</a></li>
+        <li class="breadcrumb-item"><a href="{{ url_for('public.catalog') }}">Katalog</a></li>
+        <li class="breadcrumb-item active">{{ product.name }}</li>
+      </ol></nav>
+    </div>
+  </div>
+  <div class="container py-5">
+    <div class="row g-5">
+      <div class="col-lg-6">
+        <div class="rf-card overflow-hidden">
+          <img src="{{ url_for('static', filename='uploads/products/' ~ product.thumbnail) if product.thumbnail else product_img(product.category_slug, product.id) }}" alt="{{ product.name }}" style="width:100%;height:380px;object-fit:cover;">
+        </div>
+      </div>
+      <div class="col-lg-6">
+        <span class="product-category-tag">{{ product.category_name }}</span>
+        <a href="{{ url_for('public.catalog', store=product.tenant_slug) }}" class="badge bg-light text-primary border text-decoration-none ms-2">
+          <i class="bi bi-shop"></i> {{ product.tenant_name }}{% if product.tenant_city %} · {{ product.tenant_city }}{% endif %}
+        </a>
+        <h1 style="font-size:1.6rem;font-weight:800;color:var(--navy);margin:.5rem 0 .75rem;">{{ product.name }}</h1>
+        <div class="mb-3" style="font-size:.85rem;color:var(--gray-500);">
+          <span class="condition-dot condition-{{ product.condition }}"></span> {{ condition_labels.get(product.condition, 'Baik') }} · Kode: <strong>{{ product.code }}</strong>
+        </div>
+        <div class="d-flex align-items-baseline gap-2 mb-2">
+          <span style="font-size:2rem;font-weight:800;color:var(--blue);font-family:'Poppins',sans-serif;">{{ product.price_per_day|rp }}</span>
+          <span style="color:var(--gray-400);">/ hari</span>
+        </div>
+        <div class="d-flex flex-wrap gap-2 mb-3">
+          {% if product.price_6h %}<span class="badge bg-light text-dark border p-2">6 Jam: <strong>{{ product.price_6h|rp }}</strong></span>{% endif %}
+          {% if product.price_12h %}<span class="badge bg-light text-dark border p-2">12 Jam: <strong>{{ product.price_12h|rp }}</strong></span>{% endif %}
+          <span class="badge bg-success-subtle text-success border border-success-subtle p-2">24 Jam: <strong>{{ product.price_per_day|rp }}</strong></span>
+        </div>
+        {% set avail = product.ready_stock > 0 and product.is_active %}
+        <div class="product-availability {{ 'available' if avail else 'unavailable' }} mb-4">
+          <i class="bi bi-{{ 'check-circle-fill' if avail else 'x-circle-fill' }}"></i> {{ (product.ready_stock ~ ' unit siap sewa') if avail else 'Tidak tersedia / maintenance' }}
+          {% if product.maintenance_stock %}<span class="text-danger ms-2" style="font-size:.8rem;">({{ product.maintenance_stock }} dalam perawatan)</span>{% endif %}
+        </div>
+        <p style="font-size:.92rem;color:var(--gray-600);line-height:1.8;">{{ product.description }}</p>
+
+        {% if specs %}
+        <div class="rf-card mb-4">
+          <div class="rf-card-header" style="padding:.75rem 1rem;"><span class="rf-card-title" style="font-size:.88rem;">Spesifikasi</span></div>
+          <div class="p-3"><div class="row g-2">
+            {% for k, v in specs.items() %}
+            <div class="col-6">
+              <div style="font-size:.75rem;color:var(--gray-400);text-transform:capitalize;">{{ k.replace('_',' ') }}</div>
+              <div style="font-size:.85rem;font-weight:600;color:var(--navy);">{{ v }}</div>
+            </div>
+            {% endfor %}
+          </div></div>
+        </div>
+        {% endif %}
+
+        {% if avail %}
+          {% if is_customer %}
+          <form action="{{ url_for('customer.booking') }}" method="GET" class="rf-card p-4">
+            <input type="hidden" name="product_id" value="{{ product.id }}">
+            <div class="row g-3">
+              <div class="col-6"><label class="rf-label">Tanggal Mulai</label><input type="date" name="start_date" id="start_date" class="rf-input" required min="{{ today }}" value="{{ today }}"></div>
+              <div class="col-6"><label class="rf-label">Tanggal Selesai</label><input type="date" name="end_date" id="end_date" class="rf-input" required min="{{ today }}" value="{{ today }}"></div>
+              <div class="col-6"><label class="rf-label">Jumlah</label><input type="number" name="quantity" class="rf-input" value="1" min="1" max="{{ product.stock }}"></div>
+              <div class="col-6"><label class="rf-label">Harga / Hari</label><div class="rf-input" style="background:var(--gray-50);">{{ product.price_per_day|rp }}</div></div>
+            </div>
+            <button type="submit" class="btn-rf-primary w-100 mt-3"><i class="bi bi-calendar-check"></i> Lanjut ke Booking</button>
+          </form>
+          {% else %}
+          <div class="rf-card p-4 text-center">
+            <i class="bi bi-lock-fill" style="font-size:2rem;color:var(--blue);"></i>
+            <p class="my-2" style="font-size:.9rem;color:var(--gray-500);">Masuk sebagai pelanggan untuk melakukan booking alat ini.</p>
+            <a href="{{ url_for('auth.login') }}" class="btn-rf-primary"><i class="bi bi-box-arrow-in-right"></i> Masuk Sekarang</a>
+          </div>
+          {% endif %}
+        {% endif %}
+      </div>
+    </div>
+
+    {% if related %}
+    <hr class="my-5">
+    <h3 style="font-size:1.2rem;font-weight:800;color:var(--navy);margin-bottom:1.5rem;">Produk Lainnya dari {{ product.tenant_name }}</h3>
+    <div class="row g-4">
+      {% for r in related %}
+      <div class="col-sm-6 col-lg-3">
+        <div class="product-card h-100">
+          <div class="product-card-img-wrap"><img class="product-card-img" src="{{ product_img(r.category_slug, loop.index0) }}" alt="{{ r.name }}"></div>
+          <div class="product-card-body">
+            <span class="product-category-tag">{{ r.category_name }}</span>
+            <h3 class="product-title">{{ r.name }}</h3>
+            <div class="product-price">{{ r.price_per_day|rp }} <span>/ hari</span></div>
+            <a href="{{ url_for('public.product_detail', product_id=r.id) }}" class="btn-book-now mt-2">Lihat Detail</a>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% include 'partials/footer.html' %}
+{% endblock %}

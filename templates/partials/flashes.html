@@ -1,0 +1,6 @@
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    {% set cat, msg = messages[0] %}
+    <span id="server-flash" data-type="{{ 'error' if cat == 'error' else 'success' }}" data-message="{{ msg }}" style="display:none;"></span>
+  {% endif %}
+{% endwith %}

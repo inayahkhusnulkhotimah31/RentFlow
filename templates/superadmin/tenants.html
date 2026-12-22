@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+{% set page_title = 'Kelola Tenant' %}
+{% block body %}
+<div class="admin-wrapper">
+  {% include 'partials/superadmin_sidebar.html' %}
+  <div class="admin-main">
+    <header class="admin-topbar"><div><h1 class="admin-page-title">Manajemen Tenant</h1><div class="admin-page-subtitle">{{ tenants|length }} toko terdaftar</div></div></header>
+    <div class="admin-content">
+      <div class="rf-card mb-3 p-3"><form method="GET" class="row g-2"><div class="col-md-5"><input type="text" name="search" class="rf-input" placeholder="Nama toko, slug, email..." value="{{ search }}"></div><div class="col-md-4"><select name="status" class="rf-input" style="padding:.7rem 1rem;"><option value="">Semua Status</option>{% for v in ['trial','active','suspended','expired'] %}<option value="{{ v }}" {{ 'selected' if status == v }}>{{ v|capitalize }}</option>{% endfor %}</select></div><div class="col-md-3"><button class="btn-rf-primary w-100" style="padding:.7rem;">Filter</button></div></form></div>
+      <div class="rf-card"><div style="overflow-x:auto;">
+        <table class="rf-table">
+          <thead><tr><th>Toko</th><th>Kontak</th><th>Paket</th><th>Statistik</th><th>Status</th><th>Aksi</th></tr></thead>
+          <tbody>
+            {% for t in tenants %}
+            <tr>
+              <td><strong>{{ t.name }}</strong><div style="font-size:.74rem;"><a href="{{ url_for('public.catalog', store=t.slug) }}" target="_blank">/{{ t.slug }}</a> · {{ t.city or '-' }}</div></td>
+              <td style="font-size:.82rem;">{{ t.email }}<div style="color:var(--gray-400);">{{ t.phone or '-' }}</div></td>
+              <td>
+                <form method="POST"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="tenant_id" value="{{ t.id }}"><input type="hidden" name="action" value="change_plan">
+                  <select name="plan_id" class="form-select form-select-sm" style="width:auto;" onchange="this.form.submit()">{% for pl in plans %}<option value="{{ pl.id }}" {{ 'selected' if pl.id == t.plan_id }}>{{ pl.name }}</option>{% endfor %}</select>
+                </form>
+              </td>
+              <td style="font-size:.8rem;"><strong>{{ t.product_count }}</strong> produk · <strong>{{ t.booking_count }}</strong> booking<div style="color:var(--gray-400);">GMV: {{ t.store_gmv|rp }}</div></td>
+              <td><span class="status-badge {{ 'status-active' if t.status == 'active' else ('status-pending' if t.status == 'trial' else 'status-cancelled') }}">{{ t.status|capitalize }}</span></td>
+              <td>
+                <div class="d-flex gap-1 flex-wrap">
+                  {% if t.status != 'active' %}<form method="POST"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="tenant_id" value="{{ t.id }}"><input type="hidden" name="action" value="set_status"><input type="hidden" name="status" value="active"><button class="btn btn-sm btn-success" style="font-size:.72rem;">Aktifkan</button></form>{% endif %}
+                  {% if t.status != 'suspended' %}<form method="POST"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="tenant_id" value="{{ t.id }}"><input type="hidden" name="action" value="set_status"><input type="hidden" name="status" value="suspended"><button class="btn btn-sm btn-outline-danger" style="font-size:.72rem;">Suspend</button></form>{% endif %}
+                  <form method="POST"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="tenant_id" value="{{ t.id }}"><input type="hidden" name="action" value="extend_trial"><input type="hidden" name="days" value="14"><button class="btn btn-sm btn-outline-secondary" style="font-size:.72rem;">+14h Trial</button></form>
+                </div>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div></div>
+    </div>
+  </div>
+</div>
+{% endblock %}

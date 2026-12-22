@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+{% set page_title = 'Pengembalian Barang' %}
+{% block body %}
+<div class="admin-wrapper">
+  {% include 'partials/admin_sidebar.html' %}
+  <div class="admin-main">
+    <header class="admin-topbar"><h1 class="admin-page-title">Pengembalian Barang</h1></header>
+    <div class="admin-content">
+      <h5 class="fw-bold mb-3">Penyewaan Aktif ({{ active_rentals|length }})</h5>
+      {% if not active_rentals %}
+      <div class="rf-card p-4 text-center mb-4" style="color:var(--gray-400);">Tidak ada penyewaan aktif.</div>
+      {% else %}
+      <div class="row g-3 mb-4">
+        {% for r in active_rentals %}
+        <div class="col-md-6 col-xl-4">
+          <div class="rf-card p-3">
+            <div class="d-flex justify-content-between mb-2"><code>{{ r.booking_code }}</code><span class="status-badge {{ 'status-cancelled' if r.is_late else 'status-active' }}">{{ ('Terlambat ' ~ r.late_days ~ 'h') if r.is_late else 'Aktif' }}</span></div>
+            <div class="fw-bold">{{ r.customer_name }}</div>
+            <div style="font-size:.82rem;color:var(--gray-500);">Jatuh tempo: {{ r.due_date|date_id }}</div>
+            <button class="btn-rf-primary w-100 mt-3" style="padding:.55rem;font-size:.82rem;" data-bs-toggle="modal" data-bs-target="#retModal" data-rid="{{ r.id }}" data-bid="{{ r.booking_id }}" data-code="{{ r.booking_code }}" data-checklist="{{ r.checklist_template or 'Unit utama, kabel/charger, tas' }}" data-latefee="{{ (r.late_days * fee_per_day)|int }}">Catat Pengembalian</button>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+      <h5 class="fw-bold mb-3">Riwayat Pengembalian</h5>
+      <div class="rf-card"><div style="overflow-x:auto;">
+        <table class="rf-table">
+          <thead><tr><th>Kode</th><th>Pelanggan</th><th>Tgl Kembali</th><th>Kondisi</th><th>Denda</th><th>Total Extra</th></tr></thead>
+          <tbody>
+            {% for rt in returns %}
+            <tr><td><code>{{ rt.booking_code }}</code></td><td>{{ rt.customer_name }}</td><td>{{ rt.return_date|datetime_id }}</td><td>{{ condition_labels.get(rt.condition_after, rt.condition_after) }}</td><td>{{ rt.late_fee|rp }}</td><td style="font-weight:700;">{{ rt.total_extra_fee|rp }}</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div></div>
+    </div>
+  </div>
+</div>
+<div class="modal fade" id="retModal" tabindex="-1"><div class="modal-dialog"><form method="POST" class="modal-content">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="action_return" value="1"><input type="hidden" name="rental_id" id="mRid"><input type="hidden" name="booking_id" id="mBid">
+  <div class="modal-header"><h5 class="modal-title">Pengembalian <span id="mCode"></span></h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+  <div class="modal-body">
+    <div class="p-2 rounded mb-3" style="background:var(--gray-50);font-size:.82rem;"><strong>Checklist Kelengkapan:</strong> <span id="mChecklist"></span></div>
+    <div class="mb-3"><label class="rf-label">Kondisi Fisik Alat</label><select name="condition_after" class="rf-input">{% for k,v in condition_labels.items() %}<option value="{{ k }}" {{ 'selected' if k=='good' }}>{{ v }}</option>{% endfor %}</select></div>
+    <div class="mb-2"><label class="d-flex gap-2 align-items-center"><input type="checkbox" name="accessories_complete" value="1" checked> <span>Semua komponen/aksesoris lengkap</span></label></div>
+    <div class="mb-3"><label class="rf-label">Catatan Kelengkapan (opsional)</label><input type="text" name="accessories_notes" class="rf-input" placeholder="Mis. Baterai cadangan & tas lengkap"></div>
+    <div class="mb-3"><label class="rf-label">Catatan Kerusakan</label><textarea name="damage_notes" class="rf-input" rows="2"></textarea></div>
+    <div class="mb-3"><label class="rf-label">Biaya Kerusakan (Rp)</label><input type="number" name="damage_fee" class="rf-input" value="0" min="0"></div>
+    <div class="mb-3"><label class="rf-label">Denda Keterlambatan (Rp)</label><input type="number" name="late_fee" id="mLateFee" class="rf-input" value="0" min="0"></div>
+  </div>
+  <div class="modal-footer"><button type="submit" class="btn-rf-primary">Simpan Pengembalian</button></div>
+</form></div></div>
+{% endblock %}
+{% block extra_scripts %}
+<script>document.getElementById('retModal')?.addEventListener('show.bs.modal',e=>{const b=e.relatedTarget;mRid.value=b.dataset.rid;mBid.value=b.dataset.bid;mCode.textContent=b.dataset.code;mLateFee.value=b.dataset.latefee;document.getElementById('mChecklist').textContent=b.dataset.checklist||'-';});</script>
+{% endblock %}

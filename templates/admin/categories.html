@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% set page_title = 'Kategori' %}
+{% block body %}
+<div class="admin-wrapper">
+  {% include 'partials/admin_sidebar.html' %}
+  <div class="admin-main">
+    <header class="admin-topbar"><h1 class="admin-page-title">Manajemen Kategori</h1></header>
+    <div class="admin-content">
+      {% if errors %}<div class="alert alert-danger">{% for e in errors %}{{ e }}<br>{% endfor %}</div>{% endif %}
+      <div class="row g-4">
+        <div class="col-lg-4">
+          <form method="POST" class="rf-card p-4">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="action" value="create">
+            <h5 class="mb-3 fw-bold">Tambah Kategori</h5>
+            <div class="mb-3"><label class="rf-label">Nama *</label><input type="text" name="name" class="rf-input" required></div>
+            <div class="mb-3"><label class="rf-label">Ikon</label><input type="text" name="icon" class="rf-input" value="box"></div>
+            <div class="mb-3"><label class="rf-label">Deskripsi</label><textarea name="description" class="rf-input" rows="2"></textarea></div>
+            <button class="btn-rf-primary w-100">Tambah</button>
+          </form>
+        </div>
+        <div class="col-lg-8">
+          <div class="rf-card">
+            <table class="rf-table">
+              <thead><tr><th>Nama</th><th>Slug</th><th>Produk</th><th>Status</th><th></th></tr></thead>
+              <tbody>
+                {% for c in categories %}
+                <tr>
+                  <td><strong>{{ c.name }}</strong></td><td><code>{{ c.slug }}</code></td><td>{{ c.product_count }}</td>
+                  <td>
+                    <form method="POST" style="display:inline;"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="action" value="toggle"><input type="hidden" name="cat_id" value="{{ c.id }}"><button class="status-badge {{ 'status-active' if c.is_active else 'status-cancelled' }}" style="border:none;cursor:pointer;">{{ 'Aktif' if c.is_active else 'Nonaktif' }}</button></form>
+                  </td>
+                  <td>
+                    <form method="POST" style="display:inline;" onsubmit="return confirm('Hapus kategori?')"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="action" value="delete"><input type="hidden" name="cat_id" value="{{ c.id }}"><button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button></form>
+                  </td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

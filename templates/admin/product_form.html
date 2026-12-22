@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+{% set page_title = 'Tambah Produk' if mode == 'create' else 'Edit Produk' %}
+{% block body %}
+<div class="admin-wrapper">
+  {% include 'partials/admin_sidebar.html' %}
+  <div class="admin-main">
+    <header class="admin-topbar"><div><h1 class="admin-page-title">{{ page_title }}</h1><a href="{{ url_for('admin.products') }}" style="font-size:.82rem;">← Kembali ke Data Barang</a></div></header>
+    <div class="admin-content">
+      {% if errors %}<div class="alert alert-danger">{% for e in errors %}{{ e }}<br>{% endfor %}</div>{% endif %}
+      <form method="POST" enctype="multipart/form-data">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="row g-4">
+          <div class="col-lg-8">
+            <div class="rf-card p-4">
+              <div class="row g-3">
+                <div class="col-md-8"><label class="rf-label">Nama Produk *</label><input type="text" name="name" class="rf-input" required value="{{ request.form.get('name', product.name if product else '') }}"></div>
+                <div class="col-md-4"><label class="rf-label">Kode Produk *</label><input type="text" name="code" class="rf-input" required value="{{ request.form.get('code', product.code if product else '') }}"></div>
+                <div class="col-md-6">
+                  <label class="rf-label">Kategori *</label>
+                  <select name="category_id" class="rf-input" required style="padding:.7rem 1rem;">
+                    <option value="">-- Pilih --</option>
+                    {% for c in categories %}
+                    <option value="{{ c.id }}" {{ 'selected' if (request.form.get('category_id', type=int) or (product.category_id if product else 0)) == c.id }}>{{ c.name }}</option>
+                    {% endfor %}
+                  </select>
+                </div>
+                <div class="col-md-4"><label class="rf-label">Harga 6 Jam (Rp)</label><input type="number" name="price_6h" class="rf-input" min="0" value="{{ request.form.get('price_6h', product.price_6h|int if product else 0) }}" placeholder="0 = otomatis"></div>
+                <div class="col-md-4"><label class="rf-label">Harga 12 Jam (Rp)</label><input type="number" name="price_12h" class="rf-input" min="0" value="{{ request.form.get('price_12h', product.price_12h|int if product else 0) }}" placeholder="0 = otomatis"></div>
+                <div class="col-md-4"><label class="rf-label">Harga 24 Jam / Hari (Rp) *</label><input type="number" name="price_per_day" class="rf-input" required min="1" value="{{ request.form.get('price_per_day', product.price_per_day|int if product else '') }}"></div>
+                <div class="col-md-4"><label class="rf-label">Total Stok Unit *</label><input type="number" name="stock" class="rf-input" required min="0" value="{{ request.form.get('stock', product.stock if product else 1) }}"></div>
+                <div class="col-md-4"><label class="rf-label">Unit Maintenance</label><input type="number" name="maintenance_stock" class="rf-input" min="0" value="{{ request.form.get('maintenance_stock', product.maintenance_stock if product else 0) }}"></div>
+                <div class="col-md-4"><label class="rf-label">Checklist Kelengkapan</label><input type="text" name="checklist_template" class="rf-input" value="{{ request.form.get('checklist_template', product.checklist_template if product else 'Body, Kabel, Baterai, Tas') }}"></div>
+                <div class="col-12"><label class="rf-label">Deskripsi</label><textarea name="description" class="rf-input" rows="3">{{ request.form.get('description', product.description if product else '') }}</textarea></div>
+                <div class="col-12"><label class="rf-label">Spesifikasi (JSON)</label><textarea name="specifications" class="rf-input" rows="3" style="font-family:monospace;font-size:.82rem;">{{ request.form.get('specifications', product.specifications if product else '') }}</textarea></div>
+              </div>
+            </div>
+          </div>
+          <div class="col-lg-4">
+            <div class="rf-card p-4 mb-3">
+              <div class="mb-3">
+                <label class="rf-label">Kondisi</label>
+                <select name="condition" class="rf-input" style="padding:.7rem 1rem;">
+                  {% for k, v in condition_labels.items() %}
+                  <option value="{{ k }}" {{ 'selected' if (request.form.get('condition') or (product.condition if product else 'good')) == k }}>{{ v }}</option>
+                  {% endfor %}
+                </select>
+              </div>
+              <label class="d-flex gap-2 mb-2"><input type="checkbox" name="is_active" value="1" {{ 'checked' if (product.is_active if product else True) }}> Produk Aktif</label>
+              <label class="d-flex gap-2"><input type="checkbox" name="featured" value="1" {{ 'checked' if (product.featured if product else False) }}> Produk Unggulan</label>
+            </div>
+            <div class="rf-card p-4 mb-3">
+              <label class="rf-label">Foto Thumbnail (opsional)</label>
+              <input type="file" name="thumbnail" class="form-control" accept="image/*">
+            </div>
+            <button type="submit" class="btn-rf-primary w-100"><i class="bi bi-check-lg"></i> Simpan Produk</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

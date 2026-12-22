@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+{% set page_title = 'Data Barang' %}
+{% block body %}
+<div class="admin-wrapper">
+  {% include 'partials/admin_sidebar.html' %}
+  <div class="admin-main">
+    <header class="admin-topbar">
+      <div><h1 class="admin-page-title">Data Barang</h1><div class="admin-page-subtitle">{{ total }} produk terdaftar</div></div>
+      <a href="{{ url_for('admin.product_create') }}" class="btn-rf-primary" style="padding:.55rem 1.2rem;font-size:.85rem;"><i class="bi bi-plus-lg"></i> Tambah Produk</a>
+    </header>
+    <div class="admin-content">
+      <div class="rf-card mb-4 p-3">
+        <form method="GET" class="row g-2 align-items-end">
+          <div class="col-md-5"><input type="text" name="search" class="rf-input" placeholder="Nama atau kode produk..." value="{{ search }}"></div>
+          <div class="col-md-4"><select name="category" class="rf-input" style="padding:.7rem 1rem;"><option value="">Semua Kategori</option>{% for c in categories %}<option value="{{ c.slug }}" {{ 'selected' if cat_slug == c.slug }}>{{ c.name }}</option>{% endfor %}</select></div>
+          <div class="col-md-3"><button type="submit" class="btn-rf-primary w-100" style="padding:.7rem;">Filter</button></div>
+        </form>
+      </div>
+      <div class="rf-card">
+        <div style="overflow-x:auto;">
+          <table class="rf-table">
+            <thead><tr><th>#</th><th>Produk</th><th>Kategori</th><th>Harga/Hari</th><th>Stok</th><th>Kondisi</th><th>Status</th><th>Aksi</th></tr></thead>
+            <tbody>
+              {% for p in products %}
+              <tr>
+                <td>{{ offset + loop.index }}</td>
+                <td><div style="font-weight:700;">{{ p.name }}</div><div style="font-size:.75rem;color:var(--gray-400);">{{ p.code }}</div></td>
+                <td>{{ p.category_name }}</td>
+                <td style="font-weight:700;">{{ p.price_per_day|rp }}</td>
+                <td style="font-weight:700;">
+                  {% set ready = (p.stock - (p.maintenance_stock or 0)) %}
+                  <span style="color:{{ 'var(--success)' if ready > 0 else 'var(--danger)' }};">{{ ready }}</span> / {{ p.stock }}
+                  {% if p.maintenance_stock %}<div style="font-size:.7rem;color:var(--danger);">{{ p.maintenance_stock }} maint.</div>{% endif %}
+                </td>
+                <td>{{ condition_labels.get(p.condition, p.condition) }}</td>
+                <td>
+                  <form method="POST" style="display:inline;">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="hidden" name="toggle_id" value="{{ p.id }}">
+                    <button class="status-badge {{ 'status-active' if p.is_active else 'status-cancelled' }}" style="border:none;cursor:pointer;">{{ 'Aktif' if p.is_active else 'Nonaktif' }}</button>
+                  </form>
+                </td>
+                <td>
+                  <div class="d-flex gap-1">
+                    <a href="{{ url_for('admin.product_edit', product_id=p.id) }}" class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil"></i></a>
+                    <form method="POST" style="display:inline;" onsubmit="return confirm('Hapus produk ini?')">
+                      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                      <input type="hidden" name="delete_id" value="{{ p.id }}">
+                      <button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                    </form>
+                  </div>
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

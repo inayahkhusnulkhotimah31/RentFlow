@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+{% set page_title = 'Konfirmasi Booking' %}
+{% block body %}
+<div class="customer-layout">
+  {% include 'partials/customer_sidebar.html' %}
+  <main class="customer-main">
+    <header class="customer-topbar"><div><h1 class="admin-page-title">Buat Booking Baru</h1><div class="admin-page-subtitle"><i class="bi bi-shop"></i> {{ product.tenant_name }}</div></div></header>
+    <div class="customer-content" style="max-width:760px;">
+      {% if errors %}<div class="alert alert-danger">{% for e in errors %}{{ e }}<br>{% endfor %}</div>{% endif %}
+      <form method="POST" class="rf-card p-4">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="product_id" value="{{ product.id }}">
+        <div class="d-flex justify-content-between align-items-center mb-3 pb-3 border-bottom">
+          <div>
+            <h4 style="font-weight:800;color:var(--navy);margin:0;">{{ product.name }}</h4>
+            <div style="font-size:.82rem;color:var(--gray-500);">{{ product.category_name }} · Stok total: {{ product.stock }}</div>
+          </div>
+          <div style="font-weight:800;color:var(--blue);font-size:1.15rem;">{{ product.price_per_day|rp }} / hari</div>
+        </div>
+        <div class="row g-3 mb-3">
+          <div class="col-md-6">
+            <label class="rf-label">Durasi Sewa Fleksibel</label>
+            <select name="duration_type" class="rf-input" style="padding:.68rem .9rem;">
+              {% for k, v in duration_labels.items() %}<option value="{{ k }}" {{ 'selected' if duration_type == k }}>{{ v }}</option>{% endfor %}
+            </select>
+          </div>
+          <div class="col-md-6"><label class="rf-label">Jumlah Unit</label><input type="number" name="quantity" class="rf-input" min="1" max="{{ [1, (product.stock - (product.maintenance_stock or 0))]|max }}" value="{{ qty }}"></div>
+          <div class="col-md-4"><label class="rf-label">Tanggal Mulai</label><input type="date" name="start_date" class="rf-input" required min="{{ today }}" value="{{ start_date or today }}"></div>
+          <div class="col-md-4"><label class="rf-label">Jam Mulai</label><input type="time" name="start_time" class="rf-input" required value="{{ start_time or '09:00' }}"></div>
+          <div class="col-md-4"><label class="rf-label">Tgl Selesai (Harian)</label><input type="date" name="end_date" class="rf-input" min="{{ today }}" value="{{ end_date or today }}"></div>
+        </div>
+        <div class="p-3 rounded mb-3" style="background:var(--gray-50);">
+          <label class="d-flex gap-2 align-items-center mb-2"><input type="checkbox" name="need_delivery" value="1"> <strong>Antar ke Lokasi (+ Ongkir {{ default_delivery|rp }})</strong></label>
+          <input type="text" name="delivery_address" class="rf-input" placeholder="Alamat pengantaran (opsional)">
+        </div>
+        <div class="mb-3"><label class="rf-label">Catatan Tambahan (opsional)</label><textarea name="notes" class="rf-input" rows="2" placeholder="Kebutuhan khusus atau jam pengambilan...">{{ request.form.get('notes','') }}</textarea></div>
+        <div class="p-3 rounded mb-3" style="background:rgba(27,122,94,.08);font-size:.85rem;">Deposit jaminan toko ini: <strong>{{ deposit_pct|int }}%</strong> dari subtotal sewa. Jadwal otomatis dikunci saat booking disimpan.</div>
+        <button type="submit" class="btn-rf-primary w-100"><i class="bi bi-check-lg"></i> Konfirmasi Booking</button>
+      </form>
+    </div>
+  </main>
+</div>
+{% endblock %}

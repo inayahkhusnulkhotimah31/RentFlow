@@ -1,0 +1,69 @@
+{% extends 'base.html' %}
+{% set page_title = 'Input Transaksi Penyewaan' %}
+{% block body %}
+<div class="admin-wrapper">
+  {% include 'partials/admin_sidebar.html' %}
+  <div class="admin-main">
+    <header class="admin-topbar">
+      <div><h1 class="admin-page-title">Form Transaksi Penyewaan (Kasir / WA)</h1><div class="admin-page-subtitle">Validasi jadwal otomatis &amp; pencatatan biaya pengantaran (ongkir)</div></div>
+    </header>
+    <div class="admin-content" style="max-width:860px;">
+      {% if errors %}<div class="alert alert-danger">{% for e in errors %}{{ e }}<br>{% endfor %}</div>{% endif %}
+      <form method="POST" class="rf-card p-4">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <h6 class="fw-bold mb-3">1. Data Pelanggan</h6>
+        <div class="row g-3 mb-4">
+          <div class="col-md-5">
+            <label class="rf-label">Pelanggan Terdaftar</label>
+            <select name="customer_id" class="rf-input" style="padding:.68rem .9rem;">
+              <option value="0">-- Atau buat pelanggan baru di samping --</option>
+              {% for c in customers %}<option value="{{ c.id }}">{{ c.name }} ({{ c.phone or c.email }})</option>{% endfor %}
+            </select>
+          </div>
+          <div class="col-md-4"><label class="rf-label">Nama Pelanggan Baru</label><input type="text" name="new_customer_name" class="rf-input" placeholder="Isi jika belum terdaftar"></div>
+          <div class="col-md-3"><label class="rf-label">No. WA / HP</label><input type="text" name="new_customer_phone" class="rf-input" placeholder="0812..."></div>
+        </div>
+
+        <h6 class="fw-bold mb-3">2. Pilih Unit &amp; Durasi Fleksibel</h6>
+        <div class="row g-3 mb-4">
+          <div class="col-md-6">
+            <label class="rf-label">Unit Barang *</label>
+            <select name="product_id" class="rf-input" required style="padding:.68rem .9rem;">
+              {% for p in products %}
+              {% set ready = (p.stock - (p.maintenance_stock or 0)) %}
+              <option value="{{ p.id }}" {{ 'selected' if p.id == pre_product_id }}>[{{ p.code }}] {{ p.name }} — Siap: {{ ready }} (24j: {{ p.price_per_day|rp }})</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-md-3"><label class="rf-label">Durasi Sewa</label>
+            <select name="duration_type" class="rf-input" style="padding:.68rem .9rem;">
+              {% for k, v in duration_labels.items() %}<option value="{{ k }}" {{ 'selected' if pre_duration == k }}>{{ v }}</option>{% endfor %}
+            </select>
+          </div>
+          <div class="col-md-3"><label class="rf-label">Jumlah Unit</label><input type="number" name="quantity" class="rf-input" min="1" value="1"></div>
+          <div class="col-md-4"><label class="rf-label">Tanggal Mulai</label><input type="date" name="start_date" class="rf-input" required value="{{ pre_start_date }}"></div>
+          <div class="col-md-4"><label class="rf-label">Jam Mulai</label><input type="time" name="start_time" class="rf-input" required value="{{ pre_start_time }}"></div>
+          <div class="col-md-4"><label class="rf-label">Tgl Selesai (jika Harian)</label><input type="date" name="end_date" class="rf-input" value="{{ pre_start_date }}"></div>
+        </div>
+
+        <h6 class="fw-bold mb-3">3. Pengantaran (Ongkir) &amp; Pembayaran</h6>
+        <div class="row g-3 mb-4">
+          <div class="col-md-4"><label class="rf-label">Biaya Pengantaran / Ongkir (Rp)</label><input type="number" name="delivery_fee" class="rf-input" min="0" value="{{ default_delivery|int }}"></div>
+          <div class="col-md-8"><label class="rf-label">Alamat Antar (opsional)</label><input type="text" name="delivery_address" class="rf-input" placeholder="Kosongkan jika ambil sendiri di toko"></div>
+          <div class="col-md-6"><label class="rf-label">Catatan</label><input type="text" name="notes" class="rf-input" placeholder="Mis. Transaksi via WhatsApp"></div>
+          <div class="col-md-6">
+            <label class="rf-label">Metode Pembayaran</label>
+            <select name="payment_method" class="rf-input" style="padding:.68rem .9rem;">
+              <option>Tunai / Kasir</option><option>Transfer Bank BCA</option><option>Transfer Bank Mandiri</option><option>QRIS</option>
+            </select>
+          </div>
+          <div class="col-12">
+            <label class="d-flex gap-2 align-items-center"><input type="checkbox" name="mark_paid" value="1" checked> <strong>Tandai Lunas &amp; Langsung Kunci Jadwal (Confirmed)</strong></label>
+          </div>
+        </div>
+        <button type="submit" class="btn-rf-primary w-100" style="padding:.85rem;"><i class="bi bi-lock-fill"></i> Simpan Penyewaan &amp; Kunci Jadwal</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+{% set page_title = 'Pengaturan Toko' %}
+{% block body %}
+<div class="admin-wrapper">
+  {% include 'partials/admin_sidebar.html' %}
+  <div class="admin-main">
+    <header class="admin-topbar"><h1 class="admin-page-title">Pengaturan Toko</h1></header>
+    <div class="admin-content" style="max-width:800px;">
+      <form method="POST">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="rf-card p-4 mb-3">
+          <h6 class="fw-bold mb-3">Identitas &amp; Kontak</h6>
+          <div class="row g-3">
+            <div class="col-md-6"><label class="rf-label">Nama Toko</label><input type="text" name="site_name" class="rf-input" value="{{ cfg.get('site_name','') }}"></div>
+            <div class="col-md-6"><label class="rf-label">Tagline</label><input type="text" name="site_tagline" class="rf-input" value="{{ cfg.get('site_tagline','') }}"></div>
+            <div class="col-md-4"><label class="rf-label">Email</label><input type="email" name="contact_email" class="rf-input" value="{{ cfg.get('contact_email','') }}"></div>
+            <div class="col-md-4"><label class="rf-label">Telepon</label><input type="text" name="contact_phone" class="rf-input" value="{{ cfg.get('contact_phone','') }}"></div>
+            <div class="col-md-4"><label class="rf-label">WhatsApp</label><input type="text" name="contact_whatsapp" class="rf-input" value="{{ cfg.get('contact_whatsapp','') }}"></div>
+            <div class="col-12"><label class="rf-label">Alamat</label><textarea name="contact_address" class="rf-input" rows="2">{{ cfg.get('contact_address','') }}</textarea></div>
+          </div>
+        </div>
+        <div class="rf-card p-4 mb-3">
+          <h6 class="fw-bold mb-3">Kebijakan Sewa &amp; Rekening Bank</h6>
+          <div class="row g-3">
+            <div class="col-md-6"><label class="rf-label">Deposit (%)</label><input type="number" name="deposit_percent" class="rf-input" value="{{ cfg.get('deposit_percent','20') }}"></div>
+            <div class="col-md-6"><label class="rf-label">Denda / Hari (Rp)</label><input type="number" name="late_fee_per_day" class="rf-input" value="{{ cfg.get('late_fee_per_day','50000') }}"></div>
+            <div class="col-md-4"><label class="rf-label">Nama Bank</label><input type="text" name="bank_name" class="rf-input" value="{{ cfg.get('bank_name','') }}"></div>
+            <div class="col-md-4"><label class="rf-label">No. Rekening</label><input type="text" name="bank_account" class="rf-input" value="{{ cfg.get('bank_account','') }}"></div>
+            <div class="col-md-4"><label class="rf-label">Atas Nama</label><input type="text" name="bank_holder" class="rf-input" value="{{ cfg.get('bank_holder','') }}"></div>
+          </div>
+        </div>
+        <button class="btn-rf-primary"><i class="bi bi-check-lg"></i> Simpan Pengaturan</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

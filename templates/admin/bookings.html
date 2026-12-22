@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+{% set page_title = 'Manajemen Booking' %}
+{% block body %}
+<div class="admin-wrapper">
+  {% include 'partials/admin_sidebar.html' %}
+  <div class="admin-main">
+    <header class="admin-topbar"><div><h1 class="admin-page-title">Manajemen Booking</h1><div class="admin-page-subtitle">{{ total }} booking ditemukan</div></div></header>
+    <div class="admin-content">
+      <div class="d-flex gap-2 flex-wrap mb-3">
+        {% for v, l in [('','Semua'),('pending','Pending'),('confirmed','Dikonfirmasi'),('active','Aktif'),('completed','Selesai'),('cancelled','Dibatalkan'),('rejected','Ditolak')] %}
+        <a href="{{ url_for('admin.bookings', status=v) }}" class="btn btn-sm {{ 'btn-primary' if status == v else 'btn-outline-secondary' }}" style="border-radius:20px;">{{ l }} {% if status_counts.get(v) %}<span class="badge bg-light text-dark">{{ status_counts[v] }}</span>{% endif %}</a>
+        {% endfor %}
+      </div>
+      <div class="rf-card mb-3 p-3">
+        <form method="GET" class="row g-2">
+          {% if status %}<input type="hidden" name="status" value="{{ status }}">{% endif %}
+          <div class="col-md-5"><input type="text" name="search" class="rf-input" placeholder="Kode, nama, email..." value="{{ search }}"></div>
+          <div class="col-md-3"><input type="date" name="start_date" class="rf-input" value="{{ start_date }}"></div>
+          <div class="col-md-2"><input type="date" name="end_date" class="rf-input" value="{{ end_date }}"></div>
+          <div class="col-md-2"><button class="btn-rf-primary w-100" style="padding:.7rem;">Filter</button></div>
+        </form>
+      </div>
+      <div class="rf-card"><div style="overflow-x:auto;">
+        <table class="rf-table">
+          <thead><tr><th>Kode</th><th>Pelanggan</th><th>Periode</th><th>Total</th><th>Status</th><th>Bayar</th><th></th></tr></thead>
+          <tbody>
+            {% if not bookings %}<tr><td colspan="7" class="text-center py-4" style="color:var(--gray-400);">Tidak ada booking.</td></tr>{% endif %}
+            {% for b in bookings %}
+            <tr>
+              <td><code>{{ b.booking_code }}</code></td>
+              <td><strong>{{ b.customer_name }}</strong><div style="font-size:.75rem;color:var(--gray-400);">{{ b.customer_email }}</div></td>
+              <td style="font-size:.8rem;">{{ b.start_date|date_id }} → {{ b.end_date|date_id }}</td>
+              <td style="font-weight:700;">{{ b.total_amount|rp }}</td>
+              <td><span class="status-badge status-{{ b.status }}">{{ b.status|capitalize }}</span></td>
+              <td>{% set ps = b.pay_status or 'unpaid' %}<span class="status-badge status-{{ 'pending' if ps == 'unpaid' else ps }}">{{ 'Belum' if ps == 'unpaid' else ps|capitalize }}</span></td>
+              <td><a href="{{ url_for('admin.booking_detail', booking_id=b.id) }}" class="btn btn-sm btn-outline-primary">Detail</a></td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div></div>
+    </div>
+  </div>
+</div>
+{% endblock %}

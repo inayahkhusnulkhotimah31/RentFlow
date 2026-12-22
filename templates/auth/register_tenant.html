@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+{% set page_title = 'Buka Toko Rental' %}
+{% block body %}
+<div class="auth-wrapper">
+  <div class="container py-5">
+    <div class="row justify-content-center align-items-center min-vh-100">
+      <div class="col-lg-5 d-none d-lg-flex flex-column text-white pe-5">
+        <a href="{{ url_for('public.index') }}" class="navbar-brand mb-5" style="font-size:1.6rem;"><div class="brand-icon"><i class="bi bi-camera2"></i></div>Rent<span>Flow</span></a>
+        <h2 style="font-size:2rem;font-weight:800;margin-bottom:1rem;">Digitalisasi Usaha Rental dalam <span style="color:var(--amber);">2 Menit</span></h2>
+        <p style="color:rgba(255,255,255,.65);line-height:1.8;">Gratis trial {{ trial_days }} hari tanpa kartu kredit. Dapatkan URL katalog toko sendiri dan dashboard operasional lengkap.</p>
+      </div>
+      <div class="col-lg-6 col-md-9">
+        <div class="auth-card">
+          <h2 class="auth-title">Buka Toko Rental Baru</h2>
+          <p class="auth-subtitle">Sudah punya akun? <a href="{{ url_for('auth.login') }}">Masuk</a> · Mau sewa alat? <a href="{{ url_for('auth.register') }}">Daftar Customer</a></p>
+          {% if errors %}<div class="alert alert-danger">{% for e in errors %}{{ e }}<br>{% endfor %}</div>{% endif %}
+          <form method="POST">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="row g-3">
+              <div class="col-12"><label class="rf-label">Nama Toko *</label><input type="text" name="store_name" id="storeNameInput" class="rf-input" required value="{{ request.form.get('store_name','') }}"></div>
+              <div class="col-md-7"><label class="rf-label">URL Toko (Slug)</label><input type="text" name="slug" id="storeSlugInput" class="rf-input" value="{{ request.form.get('slug','') }}"></div>
+              <div class="col-md-5"><label class="rf-label">Kota</label><input type="text" name="city" class="rf-input" value="{{ request.form.get('city','') }}"></div>
+              <div class="col-md-6">
+                <label class="rf-label">Jenis Usaha Rental *</label>
+                <select name="business_type" class="rf-input" style="padding:.7rem 1rem;">
+                  <option value="camera">Rental Kamera &amp; Lensa</option>
+                  <option value="sound_system">Rental Sound System &amp; Audio</option>
+                  <option value="both">Keduanya (Kamera &amp; Sound System)</option>
+                </select>
+              </div>
+              <div class="col-md-6">
+                <label class="rf-label">Pilih Paket Awal *</label>
+                <select name="plan_id" class="rf-input" style="padding:.7rem 1rem;">
+                  {% for pl in plans %}
+                  <option value="{{ pl.id }}" {{ 'selected' if (request.form.get('plan_id', type=int) or selected_plan) == pl.id }}>{{ pl.name }} — {{ (pl.price_monthly|rp ~ '/bln') if pl.price_monthly > 0 else 'Gratis' }} (Trial {{ trial_days }} hari)</option>
+                  {% endfor %}
+                </select>
+              </div>
+              <div class="col-md-6"><label class="rf-label">Nama Pemilik *</label><input type="text" name="owner_name" class="rf-input" required value="{{ request.form.get('owner_name','') }}"></div>
+              <div class="col-md-6"><label class="rf-label">WhatsApp / Telepon *</label><input type="tel" name="phone" class="rf-input" required value="{{ request.form.get('phone','') }}"></div>
+              <div class="col-12"><label class="rf-label">Email Akun Admin *</label><input type="email" name="email" class="rf-input" required value="{{ request.form.get('email','') }}"></div>
+              <div class="col-12"><label class="rf-label">Alamat Toko</label><textarea name="address" class="rf-input" rows="2">{{ request.form.get('address','') }}</textarea></div>
+              <div class="col-md-6"><label class="rf-label">Password *</label><input type="password" name="password" class="rf-input" required></div>
+              <div class="col-md-6"><label class="rf-label">Konfirmasi Password *</label><input type="password" name="confirm_password" class="rf-input" required></div>
+            </div>
+            <button type="submit" class="btn-rf-primary w-100 mt-4"><i class="bi bi-rocket-takeoff"></i> Buat Toko &amp; Mulai Trial Gratis</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block extra_scripts %}
+<script>
+const n=document.getElementById('storeNameInput'),s=document.getElementById('storeSlugInput');
+n?.addEventListener('input',()=>{if(!s.dataset.t){s.value=n.value.toLowerCase().trim().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');}});
+s?.addEventListener('input',()=>{s.dataset.t='1';});
+</script>
+{% endblock %}

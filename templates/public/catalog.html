@@ -1,0 +1,130 @@
+{% extends 'base.html' %}
+{% set page_title = active_store.name if active_store else 'Katalog Produk' %}
+{% block body %}
+{% include 'partials/navbar.html' %}
+<div style="padding-top:80px;min-height:100vh;background:var(--gray-50);">
+  <div class="bg-white border-bottom py-5">
+    <div class="container">
+      <div class="row align-items-center g-3">
+        <div class="col-lg-6">
+          <h1 style="font-size:1.8rem;font-weight:800;color:var(--navy);margin-bottom:.3rem;">{{ active_store.name if active_store else 'Katalog Produk' }}</h1>
+          <p style="color:var(--gray-500);font-size:.9rem;margin:0;">
+            {{ total }} produk ditemukan
+            {% if active_store %}· <a href="{{ url_for('public.catalog') }}" class="text-primary">Lihat semua toko</a>{% endif %}
+          </p>
+        </div>
+        <div class="col-lg-6">
+          <form method="GET" class="d-flex gap-2">
+            {% if store_slug %}<input type="hidden" name="store" value="{{ store_slug }}">{% endif %}
+            <input type="text" name="search" class="rf-input" placeholder="Cari nama produk, kode, atau toko..." value="{{ search }}">
+            <button type="submit" class="btn-rf-primary" style="padding:.7rem 1.5rem;">Cari</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="container py-5">
+    <div class="row g-4">
+      <div class="col-lg-3">
+        <div class="rf-card">
+          <div class="rf-card-header">
+            <span class="rf-card-title"><i class="bi bi-funnel me-2"></i>Filter</span>
+            <a href="{{ url_for('public.catalog') }}" class="text-blue" style="font-size:.8rem;">Reset</a>
+          </div>
+          <div class="rf-card-body">
+            <form method="GET" id="filterForm">
+              {% if search %}<input type="hidden" name="search" value="{{ search }}">{% endif %}
+              {% if store_slug %}<input type="hidden" name="store" value="{{ store_slug }}">{% endif %}
+              <div class="filter-section">
+                <div class="filter-title">Kategori</div>
+                {% for cat in categories %}
+                <label class="filter-check">
+                  <input type="radio" name="category" value="{{ cat.slug }}" {{ 'checked' if category_slug == cat.slug }} onchange="this.form.submit()"> {{ cat.name }}
+                </label>
+                {% endfor %}
+                <label class="filter-check">
+                  <input type="radio" name="category" value="" {{ 'checked' if not category_slug }} onchange="this.form.submit()"> Semua Kategori
+                </label>
+              </div>
+              <div class="filter-section">
+                <div class="filter-title">Harga / Hari</div>
+                <div class="price-range-inputs mb-2">
+                  <input type="number" name="min_price" placeholder="Min" value="{{ min_price or '' }}">
+                  <span>–</span>
+                  <input type="number" name="max_price" placeholder="Max" value="{{ max_price or '' }}">
+                </div>
+                <button type="submit" class="btn-rf-secondary w-100" style="padding:.5rem;font-size:.82rem;justify-content:center;">Terapkan Harga</button>
+              </div>
+              <div class="filter-section">
+                <label class="filter-check">
+                  <input type="checkbox" name="available" value="1" {{ 'checked' if available == '1' }} onchange="this.form.submit()"> Tersedia sekarang
+                </label>
+              </div>
+              <div class="filter-section" style="border-bottom:none;">
+                <div class="filter-title">Urutkan</div>
+                <select name="sort" class="rf-input" onchange="this.form.submit()" style="padding:.6rem .9rem;font-size:.85rem;">
+                  <option value="featured" {{ 'selected' if sort == 'featured' }}>Unggulan</option>
+                  <option value="price_asc" {{ 'selected' if sort == 'price_asc' }}>Harga: Murah ke Mahal</option>
+                  <option value="price_desc" {{ 'selected' if sort == 'price_desc' }}>Harga: Mahal ke Murah</option>
+                  <option value="newest" {{ 'selected' if sort == 'newest' }}>Terbaru</option>
+                  <option value="popular" {{ 'selected' if sort == 'popular' }}>Terpopuler</option>
+                </select>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-9">
+        {% if not products %}
+        <div class="rf-card p-5 text-center">
+          <i class="bi bi-search" style="font-size:3rem;color:var(--gray-300);"></i>
+          <h3 style="font-size:1.1rem;font-weight:700;color:var(--navy);margin:.75rem 0 .25rem;">Produk tidak ditemukan</h3>
+          <a href="{{ url_for('public.catalog') }}" class="btn-rf-primary mt-3" style="display:inline-flex;">Reset Filter</a>
+        </div>
+        {% else %}
+        <div class="row g-4">
+          {% for p in products %}
+          {% set avail = p.stock > 0 and p.is_active %}
+          <div class="col-sm-6 col-xl-4">
+            <div class="product-card h-100">
+              <div class="product-card-img-wrap">
+                <img class="product-card-img" src="{{ url_for('static', filename='uploads/products/' ~ p.thumbnail) if p.thumbnail else product_img(p.category_slug, loop.index0) }}" alt="{{ p.name }}" loading="lazy">
+                {% if p.featured %}<span class="product-badge badge-amber">★ Unggulan</span>
+                {% elif not avail %}<span class="product-badge badge-danger">Stok Habis</span>{% endif %}
+              </div>
+              <div class="product-card-body d-flex flex-column gap-1">
+                <div class="d-flex justify-content-between align-items-center">
+                  <span class="product-category-tag">{{ p.category_name }}</span>
+                  <span style="font-size:.7rem;color:var(--gray-400);"><i class="bi bi-shop"></i> {{ p.tenant_name }}</span>
+                </div>
+                <h3 class="product-title">{{ p.name }}</h3>
+                <div class="product-condition"><span class="condition-dot condition-{{ p.condition }}"></span>{{ condition_labels.get(p.condition, 'Baik') }} · Stok: {{ p.stock }}</div>
+                <div class="product-price mt-auto pt-2">{{ p.price_per_day|rp }} <span>/ hari</span></div>
+                <a href="{{ url_for('public.product_detail', product_id=p.id) }}" class="btn-book-now mt-2">
+                  <i class="bi bi-{{ 'calendar-check' if avail else 'eye' }}"></i> {{ 'Booking Sekarang' if avail else 'Lihat Detail' }}
+                </a>
+              </div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+        {% if pages > 1 %}
+        <nav class="mt-5 d-flex justify-content-center">
+          <ul class="pagination">
+            {% for p2 in range(1, pages + 1) %}
+            <li class="page-item {{ 'active' if p2 == page }}">
+              <a class="page-link" href="{{ url_for('public.catalog', page=p2, search=search, category=category_slug, store=store_slug, sort=sort) }}">{{ p2 }}</a>
+            </li>
+            {% endfor %}
+          </ul>
+        </nav>
+        {% endif %}
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% include 'partials/footer.html' %}
+{% endblock %}

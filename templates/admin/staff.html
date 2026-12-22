@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+{% set page_title = 'Tim & Staff' %}
+{% block body %}
+<div class="admin-wrapper">
+  {% include 'partials/admin_sidebar.html' %}
+  <div class="admin-main">
+    <header class="admin-topbar"><div><h1 class="admin-page-title">Tim &amp; Staff Toko</h1><div class="admin-page-subtitle">{{ members|length }} / {{ '∞' if tenant.max_staff == -1 else tenant.max_staff }} akun (Paket {{ tenant.plan_name }})</div></div></header>
+    <div class="admin-content">
+      {% if errors %}<div class="alert alert-danger">{% for e in errors %}{{ e }}<br>{% endfor %}</div>{% endif %}
+      <div class="row g-4">
+        <div class="col-lg-4">
+          <form method="POST" class="rf-card p-4">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="action" value="create">
+            <h5 class="fw-bold mb-3">Tambah Staff</h5>
+            <div class="mb-2"><label class="rf-label">Nama *</label><input type="text" name="name" class="rf-input" required></div>
+            <div class="mb-2"><label class="rf-label">Email *</label><input type="email" name="email" class="rf-input" required></div>
+            <div class="mb-2"><label class="rf-label">Telepon</label><input type="text" name="phone" class="rf-input"></div>
+            <div class="mb-3"><label class="rf-label">Password *</label><input type="password" name="password" class="rf-input" required></div>
+            <button class="btn-rf-primary w-100">Tambah Staff</button>
+          </form>
+        </div>
+        <div class="col-lg-8">
+          <div class="rf-card"><table class="rf-table">
+            <thead><tr><th>Nama</th><th>Email</th><th>Role</th><th>Status</th></tr></thead>
+            <tbody>
+              {% for m in members %}
+              <tr><td><strong>{{ m.name }}</strong></td><td>{{ m.email }}</td><td><span class="badge {{ 'bg-primary' if m.role == 'admin' else 'bg-secondary' }}">{{ 'Owner/Admin' if m.role == 'admin' else 'Staff' }}</span></td>
+              <td>{% if m.role == 'staff' %}<form method="POST" style="display:inline;"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="action" value="toggle"><input type="hidden" name="user_id" value="{{ m.id }}"><button class="status-badge {{ 'status-active' if m.is_active else 'status-cancelled' }}" style="border:none;cursor:pointer;">{{ 'Aktif' if m.is_active else 'Nonaktif' }}</button></form>{% else %}<span class="status-badge status-active">Aktif</span>{% endif %}</td></tr>
+              {% endfor %}
+            </tbody>
+          </table></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

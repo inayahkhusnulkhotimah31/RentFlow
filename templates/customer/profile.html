@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% set page_title = 'Profil Saya' %}
+{% block body %}
+<div class="customer-layout">
+  {% include 'partials/customer_sidebar.html' %}
+  <main class="customer-main">
+    <header class="customer-topbar"><div><h1 class="admin-page-title">Profil Saya</h1></div></header>
+    <div class="customer-content" style="max-width:680px;">
+      {% if errors %}<div class="alert alert-danger">{% for e in errors %}{{ e }}<br>{% endfor %}</div>{% endif %}
+      <form method="POST" class="rf-card p-4">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="row g-3 mb-3">
+          <div class="col-md-6"><label class="rf-label">Nama Lengkap</label><input type="text" name="name" class="rf-input" required value="{{ user.name }}"></div>
+          <div class="col-md-6"><label class="rf-label">Email</label><input type="email" class="rf-input" value="{{ user.email }}" disabled></div>
+          <div class="col-md-6"><label class="rf-label">Telepon</label><input type="text" name="phone" class="rf-input" value="{{ user.phone or '' }}"></div>
+          <div class="col-md-6"><label class="rf-label">No. KTP</label><input type="text" name="id_card" class="rf-input" value="{{ user.id_card or '' }}"></div>
+          <div class="col-12"><label class="rf-label">Alamat</label><textarea name="address" class="rf-input" rows="2">{{ user.address or '' }}</textarea></div>
+          <div class="col-md-6"><label class="rf-label">Password Baru (opsional)</label><input type="password" name="new_password" class="rf-input" placeholder="Kosongkan jika tidak ganti"></div>
+          <div class="col-md-6"><label class="rf-label">Konfirmasi Password Baru</label><input type="password" name="confirm_password" class="rf-input"></div>
+        </div>
+        <button type="submit" class="btn-rf-primary"><i class="bi bi-check-lg"></i> Simpan Perubahan</button>
+      </form>
+    </div>
+  </main>
+</div>
+{% endblock %}

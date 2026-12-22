@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+{% set page_title = 'Toko Partner' %}
+{% block body %}
+{% include 'partials/navbar.html' %}
+<div style="padding-top:80px;min-height:100vh;background:var(--gray-50);">
+  <div class="bg-white border-bottom py-5">
+    <div class="container">
+      <div class="row align-items-center g-3">
+        <div class="col-lg-6">
+          <h1 style="font-size:1.85rem;font-weight:800;color:var(--navy);margin-bottom:.35rem;">Toko Partner RentFlow</h1>
+          <p style="color:var(--gray-500);font-size:.92rem;margin:0;">Temukan bisnis rental terpercaya yang berjalan di atas platform RentFlow SaaS.</p>
+        </div>
+        <div class="col-lg-6">
+          <form method="GET" class="d-flex gap-2">
+            <input type="text" name="search" class="rf-input" placeholder="Cari nama toko atau kota..." value="{{ search }}">
+            <button type="submit" class="btn-rf-primary" style="padding:.7rem 1.5rem;white-space:nowrap;">Cari</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="container py-5">
+    <div class="d-flex gap-2 flex-wrap mb-4">
+      <a href="{{ url_for('public.stores') }}" class="btn btn-sm {{ 'btn-dark' if not btype else 'btn-outline-secondary' }}" style="border-radius:20px;">Semua Bisnis</a>
+      <a href="{{ url_for('public.stores', type='camera') }}" class="btn btn-sm {{ 'btn-dark' if btype == 'camera' else 'btn-outline-secondary' }}" style="border-radius:20px;"><i class="bi bi-camera"></i> Rental Kamera</a>
+      <a href="{{ url_for('public.stores', type='sound_system') }}" class="btn btn-sm {{ 'btn-dark' if btype == 'sound_system' else 'btn-outline-secondary' }}" style="border-radius:20px;"><i class="bi bi-speaker"></i> Rental Sound System</a>
+    </div>
+    {% if not stores %}
+    <div class="rf-card p-5 text-center"><p class="mb-0" style="color:var(--gray-500);">Belum ada toko partner yang cocok.</p></div>
+    {% else %}
+    <div class="row g-4">
+      {% for s in stores %}
+      <div class="col-md-6 col-lg-4">
+        <div class="rf-card h-100 d-flex flex-column p-4">
+          <div class="d-flex align-items-center gap-3 mb-3">
+            <div style="width:52px;height:52px;border-radius:14px;background:linear-gradient(135deg,var(--blue),var(--navy));display:flex;align-items:center;justify-content:center;color:white;font-weight:800;font-size:1.3rem;">{{ s.name[0]|upper }}</div>
+            <div>
+              <h3 style="font-size:1.08rem;font-weight:800;color:var(--navy);margin:0;">{{ s.name }}</h3>
+              <div style="font-size:.78rem;color:var(--gray-400);"><i class="bi bi-geo-alt"></i> {{ s.city or 'Indonesia' }} · <span class="badge bg-light text-primary border">{{ business_type_labels.get(s.business_type, 'Rental') }}</span></div>
+            </div>
+          </div>
+          <p style="font-size:.86rem;color:var(--gray-500);">{{ s.tagline or 'Penyedia sewa peralatan profesional.' }}</p>
+          <div class="d-flex gap-3 mb-3" style="font-size:.82rem;color:var(--gray-600);">
+            <span><i class="bi bi-box-seam text-primary"></i> <strong>{{ s.product_count }}</strong> Produk</span>
+            <span><i class="bi bi-calendar-check text-success"></i> <strong>{{ s.rental_count }}</strong> Penyewaan</span>
+          </div>
+          <a href="{{ url_for('public.catalog', store=s.slug) }}" class="btn-rf-primary w-100 mt-auto justify-content-center" style="padding:.65rem;">
+            <i class="bi bi-shop"></i> Kunjungi Katalog Toko
+          </a>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% include 'partials/footer.html' %}
+{% endblock %}

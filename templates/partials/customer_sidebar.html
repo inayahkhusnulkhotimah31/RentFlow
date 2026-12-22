@@ -1,0 +1,24 @@
+<aside class="customer-sidebar d-none d-lg-flex flex-column">
+  <div class="sidebar-logo">
+    <div class="sidebar-logo-icon"><i class="bi bi-camera2"></i></div>
+    <span class="sidebar-logo-text">Rent<span>Flow</span></span>
+  </div>
+  <nav class="sidebar-nav flex-1">
+    <a href="{{ url_for('customer.dashboard') }}" class="sidebar-item {{ 'active' if request.endpoint == 'customer.dashboard' }}"><i class="bi bi-grid-1x2"></i><span>Dashboard</span></a>
+    <a href="{{ url_for('customer.bookings') }}" class="sidebar-item {{ 'active' if request.endpoint in ('customer.bookings','customer.booking_detail') }}"><i class="bi bi-calendar-check"></i><span>Booking Saya</span></a>
+    <a href="{{ url_for('customer.payments') }}" class="sidebar-item {{ 'active' if request.endpoint == 'customer.payments' }}"><i class="bi bi-credit-card"></i><span>Pembayaran</span></a>
+    <a href="{{ url_for('customer.history') }}" class="sidebar-item {{ 'active' if request.endpoint == 'customer.history' }}"><i class="bi bi-clock-history"></i><span>Riwayat</span></a>
+    <a href="{{ url_for('customer.profile') }}" class="sidebar-item {{ 'active' if request.endpoint == 'customer.profile' }}"><i class="bi bi-person-circle"></i><span>Profil</span></a>
+    <a href="{{ url_for('public.catalog') }}" class="sidebar-item"><i class="bi bi-camera"></i><span>Katalog</span></a>
+  </nav>
+  <div class="sidebar-user">
+    <div class="sidebar-avatar">{{ (session.get('user_name','C'))[0]|upper }}</div>
+    <div>
+      <div class="sidebar-user-name">{{ session.get('user_name','') }}</div>
+      <div class="sidebar-user-role">Customer</div>
+    </div>
+  </div>
+  <div style="padding:.75rem 1.25rem;border-top:1px solid rgba(255,255,255,.08);">
+    <a href="{{ url_for('auth.logout') }}" class="sidebar-item" style="border-radius:8px;padding:.6rem 1rem;"><i class="bi bi-box-arrow-left"></i><span>Logout</span></a>
+  </div>
+</aside>

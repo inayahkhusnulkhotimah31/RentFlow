@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+{% set page_title = 'Langganan & Billing' %}
+{% block body %}
+<div class="admin-wrapper">
+  {% include 'partials/superadmin_sidebar.html' %}
+  <div class="admin-main">
+    <header class="admin-topbar"><h1 class="admin-page-title">Langganan &amp; Billing SaaS</h1></header>
+    <div class="admin-content">
+      <div class="d-flex gap-2 mb-3">
+        {% for v, l in [('','Semua'),('pending','Pending'),('active','Active'),('rejected','Rejected')] %}
+        <a href="{{ url_for('superadmin.subscriptions', status=v) }}" class="btn btn-sm {{ 'btn-primary' if status_filter == v else 'btn-outline-secondary' }}" style="border-radius:20px;">{{ l }}</a>
+        {% endfor %}
+      </div>
+      <div class="rf-card"><div style="overflow-x:auto;">
+        <table class="rf-table">
+          <thead><tr><th>Invoice</th><th>Tenant</th><th>Paket</th><th>Nominal</th><th>Periode</th><th>Bukti</th><th>Status</th><th>Aksi</th></tr></thead>
+          <tbody>
+            {% for s in subs %}
+            <tr>
+              <td><code>{{ s.invoice_code }}</code></td><td><strong>{{ s.tenant_name }}</strong><div style="font-size:.74rem;color:var(--gray-400);">{{ s.method }}</div></td>
+              <td>{{ s.plan_name }} ({{ s.billing_cycle }})</td><td style="font-weight:700;">{{ s.amount|rp }}</td>
+              <td style="font-size:.78rem;">{{ (s.start_date|date_id ~ ' → ' ~ s.end_date|date_id) if s.start_date else '-' }}</td>
+              <td>{% if s.proof_image %}<a href="{{ url_for('static', filename='uploads/subscriptions/' ~ s.proof_image) }}" target="_blank" class="btn btn-sm btn-outline-primary">Lihat</a>{% else %}-{% endif %}</td>
+              <td><span class="status-badge status-{{ s.status }}">{{ s.status|capitalize }}</span></td>
+              <td>
+                {% if s.status == 'pending' %}
+                <div class="d-flex gap-1">
+                  <form method="POST"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="sub_id" value="{{ s.id }}"><input type="hidden" name="action" value="verify"><button class="btn btn-sm btn-success">Verifikasi</button></form>
+                  <form method="POST"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="sub_id" value="{{ s.id }}"><input type="hidden" name="action" value="reject"><button class="btn btn-sm btn-outline-danger">Tolak</button></form>
+                </div>
+                {% else %}<span style="font-size:.75rem;color:var(--gray-400);">{{ s.notes or 'Selesai' }}</span>{% endif %}
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div></div>
+    </div>
+  </div>
+</div>
+{% endblock %}

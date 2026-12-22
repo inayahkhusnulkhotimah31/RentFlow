@@ -1,0 +1,34 @@
+# Environment & secrets
+.env
+*.env
+config/env.php
+
+# Local database
+*.db
+*.sqlite
+*.sqlite3
+
+# Python cache & virtual environments
+__pycache__/
+*.py[cod]
+*$py.class
+venv/
+.venv/
+env/
+
+# Uploaded runtime files
+static/uploads/products/*
+static/uploads/payments/*
+static/uploads/subscriptions/*
+!static/uploads/products/.gitkeep
+!static/uploads/payments/.gitkeep
+!static/uploads/subscriptions/.gitkeep
+
+# Old PHP backup (contains legacy config — keep local only)
+_php_backup/
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

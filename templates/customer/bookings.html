@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% set page_title = 'Booking Saya' %}
+{% block body %}
+<div class="customer-layout">
+  {% include 'partials/customer_sidebar.html' %}
+  <main class="customer-main">
+    <header class="customer-topbar"><div><h1 class="admin-page-title">Booking Saya</h1></div></header>
+    <div class="customer-content">
+      <div class="d-flex gap-2 flex-wrap mb-4">
+        {% for v, l in [('','Semua'),('pending','Pending'),('confirmed','Dikonfirmasi'),('active','Aktif'),('completed','Selesai'),('cancelled','Dibatalkan')] %}
+        <a href="{{ url_for('customer.bookings', status=v) }}" class="btn btn-sm {{ 'btn-primary' if status == v else 'btn-outline-secondary' }}" style="border-radius:20px;">{{ l }}</a>
+        {% endfor %}
+      </div>
+      {% if not bookings %}
+      <div class="rf-card p-5 text-center"><p style="color:var(--gray-400);">Belum ada booking.</p><a href="{{ url_for('public.catalog') }}" class="btn-rf-primary" style="display:inline-flex;">Jelajahi Katalog</a></div>
+      {% else %}
+      <div class="d-flex flex-column gap-3">
+        {% for b in bookings %}
+        <div class="rf-card p-3">
+          <div class="d-flex flex-wrap justify-content-between gap-3">
+            <div>
+              <code>{{ b.booking_code }}</code>
+              <div style="font-size:.86rem;color:var(--gray-500);margin-top:.3rem;">
+                <span class="badge bg-light text-primary border me-1"><i class="bi bi-shop"></i> {{ b.tenant_name }}</span>
+                {{ b.start_date|date_id }} → {{ b.end_date|date_id }} · {{ b.duration_days }} hari
+              </div>
+            </div>
+            <div class="text-end">
+              <div style="font-weight:800;color:var(--blue);">{{ b.total_amount|rp }}</div>
+              <span class="status-badge status-{{ b.status }}"><span class="dot"></span>{{ b.status|capitalize }}</span>
+            </div>
+          </div>
+          <div class="d-flex gap-2 mt-3">
+            <a href="{{ url_for('customer.booking_detail', booking_id=b.id) }}" class="btn-rf-secondary" style="padding:.4rem 1rem;font-size:.82rem;">Detail</a>
+            {% if b.status in ('pending','confirmed') and (not b.pay_status or b.pay_status in ('pending','rejected')) %}
+            <a href="{{ url_for('customer.payments', booking_id=b.id) }}" class="btn-rf-primary" style="padding:.4rem 1rem;font-size:.82rem;"><i class="bi bi-upload"></i> Bayar</a>
+            {% endif %}
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+    </div>
+  </main>
+</div>
+{% endblock %}

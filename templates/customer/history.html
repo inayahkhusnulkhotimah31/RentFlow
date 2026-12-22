@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% set page_title = 'Riwayat Sewa' %}
+{% block body %}
+<div class="customer-layout">
+  {% include 'partials/customer_sidebar.html' %}
+  <main class="customer-main">
+    <header class="customer-topbar"><div><h1 class="admin-page-title">Riwayat Penyewaan</h1></div></header>
+    <div class="customer-content">
+      {% if not history %}
+      <div class="rf-card p-5 text-center"><p style="color:var(--gray-400);">Belum ada riwayat sewa.</p></div>
+      {% else %}
+      <div class="d-flex flex-column gap-3">
+        {% for b in history %}
+        <div class="rf-card p-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
+          <div>
+            <code>{{ b.booking_code }}</code>
+            <div style="font-size:.84rem;color:var(--gray-500);"><span class="badge bg-light text-primary border me-1">{{ b.tenant_name }}</span>{{ b.start_date|date_id }} → {{ b.end_date|date_id }} · {{ b.duration_days }} hari</div>
+          </div>
+          <div class="text-end">
+            <div style="font-weight:800;color:var(--blue);">{{ b.total_amount|rp }}</div>
+            <span class="status-badge status-{{ b.status }}">{{ b.status|capitalize }}</span>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+    </div>
+  </main>
+</div>
+{% endblock %}

@@ -1,0 +1,139 @@
+{% extends 'base.html' %}
+{% set page_title = 'Beranda' %}
+{% block body %}
+{% include 'partials/navbar.html' %}
+
+<section class="hero-section">
+  <div class="hero-grid-bg"></div>
+  <div class="container position-relative">
+    <div class="row align-items-center">
+      <div class="col-lg-6">
+        <div class="hero-badge"><span class="dot"></span>SaaS Rental Kamera &amp; Sound System</div>
+        <h1 class="hero-title">Kelola Penyewaan <span class="accent">Lebih Mudah</span>,<br>Teratur, dan<br><span class="accent-blue">Terkendali.</span></h1>
+        <p class="hero-desc">Solusi web SaaS untuk bisnis <strong>Rental Kamera</strong> &amp; <strong>Rental Sound System</strong>: cegah double booking otomatis, pisahkan stok maintenance, dukung durasi 6/12/24 jam &amp; harian, serta catat ongkir langsung ke laporan.</p>
+        <div class="hero-actions">
+          <a href="{{ url_for('auth.register_tenant_view') }}" class="btn-rf-amber"><i class="bi bi-rocket-takeoff"></i> Buka Toko Gratis</a>
+          <a href="{{ url_for('public.catalog') }}" class="btn-rf-outline"><i class="bi bi-camera"></i> Jelajahi Katalog</a>
+        </div>
+        <div class="hero-stats">
+          <div class="hero-stat-item"><div class="stat-num" data-counter data-target="{{ stats.total_tenants }}" data-suffix="+">0+</div><div class="stat-label">Toko Partner</div></div>
+          <div class="hero-stat-item"><div class="stat-num" data-counter data-target="{{ stats.total_products }}" data-suffix="+">0+</div><div class="stat-label">Produk Tersedia</div></div>
+          <div class="hero-stat-item"><div class="stat-num" data-counter data-target="{{ stats.total_customers }}" data-suffix="+">0+</div><div class="stat-label">Pelanggan Aktif</div></div>
+        </div>
+      </div>
+      <div class="col-lg-6">
+        <div class="hero-visual">
+          <div class="hero-image-wrap">
+            <img src="https://images.unsplash.com/photo-1516035069371-29a1b244cc32?w=800&q=80" alt="Kamera Profesional">
+          </div>
+          <div class="hero-float-card card-1">
+            <div class="float-icon" style="background:rgba(37,99,235,.1);"><i class="bi bi-check-circle-fill text-blue" style="font-size:1.3rem;"></i></div>
+            <div><div class="float-label">Status</div><div class="float-value">Multi-Tenant Ready</div></div>
+          </div>
+          <div class="hero-float-card card-2">
+            <div class="float-icon" style="background:rgba(245,158,11,.1);"><i class="bi bi-star-fill" style="font-size:1.3rem;color:var(--amber);"></i></div>
+            <div><div class="float-label">Backend</div><div class="float-value">Python + Flask</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section-pad bg-white">
+  <div class="container">
+    <div class="section-header reveal">
+      <span class="section-eyebrow">Kategori</span>
+      <h2 class="section-title">Temukan Peralatan Yang Anda Butuhkan</h2>
+    </div>
+    <div class="row g-3 g-md-4 justify-content-center">
+      {% for cat in categories %}
+      <div class="col-6 col-md-4 col-lg-2 reveal">
+        <a href="{{ url_for('public.catalog', category=cat.slug) }}" class="category-card">
+          <div class="category-icon"><i class="bi {{ category_icons.get(cat.icon, 'bi-box') }}"></i></div>
+          <span class="category-name">{{ cat.name }}</span>
+          <span class="category-count">{{ cat.product_count }} produk</span>
+        </a>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+{% if partner_stores %}
+<section class="section-pad" style="background:var(--gray-50);">
+  <div class="container">
+    <div class="section-header reveal">
+      <span class="section-eyebrow">Toko Partner</span>
+      <h2 class="section-title">Usaha Rental yang Menggunakan RentFlow</h2>
+    </div>
+    <div class="row g-4">
+      {% for s in partner_stores %}
+      <div class="col-md-4">
+        <div class="rf-card h-100 p-4 d-flex flex-column">
+          <div class="d-flex align-items-center gap-3 mb-3">
+            <div style="width:48px;height:48px;border-radius:12px;background:linear-gradient(135deg,var(--blue),var(--navy));display:flex;align-items:center;justify-content:center;color:white;font-weight:800;font-size:1.2rem;">{{ s.name[0]|upper }}</div>
+            <div>
+              <h4 style="font-size:1rem;font-weight:800;color:var(--navy);margin:0;">{{ s.name }}</h4>
+              <div style="font-size:.76rem;color:var(--gray-400);"><i class="bi bi-geo-alt"></i> {{ s.city or 'Indonesia' }} · {{ s.plan_name }}</div>
+            </div>
+          </div>
+          <p style="font-size:.85rem;color:var(--gray-500);">{{ s.tagline or 'Rental peralatan profesional.' }}</p>
+          <a href="{{ url_for('public.catalog', store=s.slug) }}" class="btn-rf-secondary w-100 mt-auto justify-content-center" style="padding:.55rem;">
+            <i class="bi bi-shop"></i> Lihat {{ s.product_count }} Produk
+          </a>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<section class="section-pad bg-white">
+  <div class="container">
+    <div class="section-header reveal">
+      <span class="section-eyebrow">Produk Unggulan</span>
+      <h2 class="section-title">Pilihan Terbaik dari Toko Partner</h2>
+    </div>
+    <div class="row g-4">
+      {% for p in featured %}
+      <div class="col-sm-6 col-lg-4">
+        <div class="product-card h-100">
+          <div class="product-card-img-wrap">
+            <img class="product-card-img" src="{{ product_img(p.category_slug, loop.index0) }}" alt="{{ p.name }}" loading="lazy">
+            <span class="product-badge badge-blue">Unggulan</span>
+          </div>
+          <div class="product-card-body d-flex flex-column gap-2">
+            <div class="d-flex justify-content-between align-items-center">
+              <span class="product-category-tag">{{ p.category_name }}</span>
+              <span style="font-size:.72rem;color:var(--gray-400);"><i class="bi bi-shop"></i> {{ p.tenant_name }}</span>
+            </div>
+            <h3 class="product-title">{{ p.name }}</h3>
+            <div class="product-condition"><span class="condition-dot condition-{{ p.condition }}"></span>{{ condition_labels.get(p.condition, 'Baik') }} · Stok: {{ p.stock }}</div>
+            <div class="product-price mt-auto">{{ p.price_per_day|rp }} <span>/ hari</span></div>
+            <a href="{{ url_for('public.product_detail', product_id=p.id) }}" class="btn-book-now mt-2"><i class="bi bi-calendar-check"></i> Booking Sekarang</a>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    <div class="text-center mt-5">
+      <a href="{{ url_for('public.catalog') }}" class="btn-rf-primary"><i class="bi bi-grid-3x3-gap"></i> Lihat Semua Produk</a>
+    </div>
+  </div>
+</section>
+
+<section class="section-pad-sm" style="background:linear-gradient(135deg,var(--navy) 0%,var(--navy-light) 100%);">
+  <div class="container text-center">
+    <h2 class="text-white" style="font-size:2rem;font-weight:800;margin-bottom:1rem;">Siap Mengembangkan Bisnis Rental Anda?</h2>
+    <p style="color:rgba(255,255,255,.7);max-width:520px;margin:0 auto 2rem;">Daftar toko Anda gratis dengan masa trial 14 hari, atau jelajahi ratusan peralatan dari toko partner RentFlow.</p>
+    <div class="d-flex justify-content-center gap-3 flex-wrap">
+      <a href="{{ url_for('auth.register_tenant_view') }}" class="btn-rf-amber"><i class="bi bi-rocket-takeoff"></i> Buka Toko Gratis</a>
+      <a href="{{ url_for('public.pricing') }}" class="btn-rf-outline"><i class="bi bi-gem"></i> Lihat Harga Paket</a>
+    </div>
+  </div>
+</section>
+
+{% include 'partials/footer.html' %}
+{% endblock %}

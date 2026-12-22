@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+{% set page_title = 'Verifikasi Pembayaran' %}
+{% block body %}
+<div class="admin-wrapper">
+  {% include 'partials/admin_sidebar.html' %}
+  <div class="admin-main">
+    <header class="admin-topbar"><h1 class="admin-page-title">Verifikasi Pembayaran</h1></header>
+    <div class="admin-content">
+      <div class="d-flex gap-2 flex-wrap mb-3">
+        {% for v, l in [('','Semua'),('pending','Pending'),('verified','Terverifikasi'),('rejected','Ditolak')] %}
+        <a href="{{ url_for('admin.payments', status=v) }}" class="btn btn-sm {{ 'btn-primary' if status_filter == v else 'btn-outline-secondary' }}" style="border-radius:20px;">{{ l }}</a>
+        {% endfor %}
+      </div>
+      <div class="rf-card"><div style="overflow-x:auto;">
+        <table class="rf-table">
+          <thead><tr><th>Kode Bayar</th><th>Booking</th><th>Pelanggan</th><th>Nominal</th><th>Metode</th><th>Bukti</th><th>Status</th><th>Aksi</th></tr></thead>
+          <tbody>
+            {% if not payments %}<tr><td colspan="8" class="text-center py-4" style="color:var(--gray-400);">Belum ada pembayaran.</td></tr>{% endif %}
+            {% for p in payments %}
+            <tr>
+              <td><code>{{ p.payment_code }}</code></td><td><code>{{ p.booking_code }}</code></td><td>{{ p.customer_name }}</td>
+              <td style="font-weight:700;">{{ p.amount|rp }}</td><td>{{ p.method }}</td>
+              <td>{% if p.proof_image %}<a href="{{ url_for('static', filename='uploads/payments/' ~ p.proof_image) }}" target="_blank" class="btn btn-sm btn-outline-primary">Lihat</a>{% else %}-{% endif %}</td>
+              <td><span class="status-badge status-{{ p.status }}">{{ p.status|capitalize }}</span></td>
+              <td>
+                {% if p.status == 'pending' %}
+                <div class="d-flex gap-1">
+                  <form method="POST"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="pay_id" value="{{ p.id }}"><input type="hidden" name="action" value="verify"><button class="btn btn-sm btn-success">Verifikasi</button></form>
+                  <form method="POST"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="pay_id" value="{{ p.id }}"><input type="hidden" name="action" value="reject"><button class="btn btn-sm btn-outline-danger">Tolak</button></form>
+                </div>
+                {% else %}-{% endif %}
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div></div>
+    </div>
+  </div>
+</div>
+{% endblock %}

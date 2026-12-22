@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% set page_title = 'Kondisi Barang' %}
+{% block body %}
+<div class="admin-wrapper">
+  {% include 'partials/admin_sidebar.html' %}
+  <div class="admin-main">
+    <header class="admin-topbar"><h1 class="admin-page-title">Kondisi Barang</h1></header>
+    <div class="admin-content">
+      <div class="row g-4">
+        <div class="col-lg-4">
+          <form method="POST" class="rf-card p-4">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <h5 class="fw-bold mb-3">Catat Kondisi Baru</h5>
+            <div class="mb-3"><label class="rf-label">Produk</label><select name="product_id" class="rf-input" required>{% for p in products %}<option value="{{ p.id }}">[{{ p.code }}] {{ p.name }}</option>{% endfor %}</select></div>
+            <div class="mb-3"><label class="rf-label">Kondisi</label><select name="condition" class="rf-input">{% for k,v in condition_labels.items() %}<option value="{{ k }}">{{ v }}</option>{% endfor %}</select></div>
+            <div class="mb-3"><label class="rf-label">Catatan</label><textarea name="notes" class="rf-input" rows="2"></textarea></div>
+            <button class="btn-rf-primary w-100">Simpan</button>
+          </form>
+        </div>
+        <div class="col-lg-8">
+          <div class="rf-card"><table class="rf-table">
+            <thead><tr><th>Produk</th><th>Kondisi</th><th>Catatan</th><th>Oleh</th><th>Waktu</th></tr></thead>
+            <tbody>{% for h in histories %}<tr><td><strong>{{ h.product_name }}</strong></td><td>{{ condition_labels.get(h.condition, h.condition) }}</td><td>{{ h.notes or '-' }}</td><td>{{ h.recorded_by_name or 'Sistem' }}</td><td style="font-size:.78rem;">{{ h.recorded_at|datetime_id }}</td></tr>{% endfor %}</tbody>
+          </table></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

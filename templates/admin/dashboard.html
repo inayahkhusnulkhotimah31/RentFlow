@@ -1,0 +1,101 @@
+{% extends 'base.html' %}
+{% set page_title = 'Dashboard Toko' %}
+{% block extra_head %}<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>{% endblock %}
+{% block body %}
+<div class="admin-wrapper">
+  {% include 'partials/admin_sidebar.html' %}
+  <div class="admin-main">
+    <header class="admin-topbar">
+      <div class="d-flex align-items-center gap-3">
+        <button id="sidebarToggle" class="btn btn-sm btn-outline-secondary d-lg-none"><i class="bi bi-list fs-5"></i></button>
+        <div><h1 class="admin-page-title">Dashboard {{ tenant.name }}</h1><div class="admin-page-subtitle">{{ business_type_labels.get(tenant.business_type, 'Rental') }} · Paket {{ tenant.plan_name }} · Booking {{ usage.bookings_month }}/{{ '∞' if tenant.max_bookings_per_month == -1 else tenant.max_bookings_per_month }}</div></div>
+      </div>
+      <div class="d-flex gap-2">
+        <a href="{{ url_for('admin.availability') }}" class="btn-rf-secondary" style="padding:.5rem 1rem;font-size:.82rem;"><i class="bi bi-check2-square"></i> Cek Jadwal</a>
+        <a href="{{ url_for('admin.booking_new') }}" class="btn-rf-primary" style="padding:.5rem 1.1rem;font-size:.82rem;"><i class="bi bi-plus-lg"></i> Transaksi Baru</a>
+      </div>
+    </header>
+    <div class="admin-content">
+      <div class="row g-3 mb-4">
+        {% for icon, bg, color, label, val in [
+          ('bi-box-seam','rgba(27,122,94,.12)','var(--blue)','Unit Siap Sewa',kpi.ready_stock ~ ' Unit'),
+          ('bi-wrench-adjustable','rgba(239,68,68,.12)','var(--danger)','Dalam Perawatan',kpi.maintenance_stock ~ ' Unit'),
+          ('bi-calendar-check','rgba(245,158,11,.15)','var(--amber-dark)','Sewa Aktif / Pending',kpi.active_rentals ~ ' / ' ~ kpi.pending_bookings),
+          ('bi-cash-stack','rgba(16,185,129,.12)','var(--success)','Omzet Bulan Ini',kpi.month_revenue|rp)
+        ] %}
+        <div class="col-sm-6 col-xl-3">
+          <div class="stat-widget">
+            <div class="stat-widget-icon" style="background:{{ bg }};"><i class="bi {{ icon }}" style="color:{{ color }};"></i></div>
+            <div><div style="font-size:1.3rem;font-weight:800;color:var(--navy);">{{ val }}</div><div class="stat-widget-label">{{ label }}</div></div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      <div class="row g-4 mb-4">
+        <div class="col-lg-8">
+          <div class="rf-card h-100"><div class="rf-card-header"><span class="rf-card-title">Pendapatan Bulanan</span></div><div class="rf-card-body"><div style="height:240px;"><canvas id="revChart"></canvas></div></div></div>
+        </div>
+        <div class="col-lg-4">
+          <div class="rf-card h-100"><div class="rf-card-header"><span class="rf-card-title">Status Booking</span></div><div class="rf-card-body"><div style="height:240px;"><canvas id="statusChart"></canvas></div></div></div>
+        </div>
+      </div>
+      <div class="row g-4">
+        <div class="col-lg-8">
+          <div class="rf-card">
+            <div class="rf-card-header"><span class="rf-card-title">Booking Terbaru</span><a href="{{ url_for('admin.bookings') }}" class="text-blue" style="font-size:.8rem;">Lihat Semua</a></div>
+            <div style="overflow-x:auto;">
+              <table class="rf-table">
+                <thead><tr><th>Kode</th><th>Pelanggan</th><th>Total</th><th>Status</th><th></th></tr></thead>
+                <tbody>
+                  {% if not recent_bookings %}<tr><td colspan="5" class="text-center py-4" style="color:var(--gray-400);">Belum ada booking.</td></tr>{% endif %}
+                  {% for b in recent_bookings %}
+                  <tr>
+                    <td><code>{{ b.booking_code }}</code></td><td>{{ b.customer_name }}</td><td style="font-weight:700;">{{ b.total_amount|rp }}</td>
+                    <td><span class="status-badge status-{{ b.status }}"><span class="dot"></span>{{ b.status|capitalize }}</span></td>
+                    <td><a href="{{ url_for('admin.booking_detail', booking_id=b.id) }}" class="btn btn-sm btn-outline-primary">Detail</a></td>
+                  </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+        <div class="col-lg-4">
+          <div class="rf-card mb-4">
+            <div class="rf-card-header"><span class="rf-card-title">Pemeriksaan Jadwal Hari Ini</span><a href="{{ url_for('admin.availability') }}" style="font-size:.78rem;">Semua</a></div>
+            <div class="rf-card-body">
+              {% for sc in schedule_checks %}
+              <div class="d-flex justify-content-between align-items-center py-2 border-bottom" style="font-size:.83rem;">
+                <div><strong>{{ sc.product.name }}</strong><div style="font-size:.7rem;color:var(--gray-400);">Siap: {{ sc.check.available_qty }}/{{ sc.check.ready_stock }}</div></div>
+                <span class="status-badge {{ 'status-active' if sc.check.status_label == 'Tersedia' else ('status-cancelled' if sc.check.status_label == 'Maintenance' else 'status-pending') }}">{{ sc.check.status_label }}</span>
+              </div>
+              {% endfor %}
+            </div>
+          </div>
+          <div class="rf-card">
+            <div class="rf-card-header"><span class="rf-card-title">Produk Terlaris</span></div>
+            <div class="rf-card-body">
+              {% if not top_products %}<p class="mb-0" style="color:var(--gray-400);font-size:.85rem;">Belum ada data transaksi.</p>{% endif %}
+              {% for tp in top_products %}
+              <div class="d-flex justify-content-between py-2 border-bottom" style="font-size:.84rem;">
+                <div><strong>{{ tp.name }}</strong><div style="font-size:.72rem;color:var(--gray-400);">{{ tp.rental_count }}× disewa</div></div>
+                <strong style="color:var(--blue);">{{ tp.revenue|rp }}</strong>
+              </div>
+              {% endfor %}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block extra_scripts %}
+<script>
+const rl={{ chart_labels|tojson }},rv={{ chart_revenue|tojson }},sl={{ status_labels|tojson }},sd={{ status_data|tojson }};
+if(window.RentFlowCharts){
+  RentFlowCharts.createBar('revChart',rl.length?rl:['Belum ada'],rv.length?rv:[0],'Pendapatan','#2563EB');
+  RentFlowCharts.createDoughnut('statusChart',sl.length?sl:['Kosong'],sd.length?sd:[1]);
+}
+</script>
+{% endblock %}
