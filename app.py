@@ -29,7 +29,6 @@ from routes.auth import auth_bp
 from routes.customer import customer_bp
 from routes.public import public_bp
 from routes.superadmin import superadmin_bp
-from seed import seed_if_empty
 
 
 def create_app() -> Flask:
@@ -69,13 +68,12 @@ def create_app() -> Flask:
             "duration_labels": DURATION_LABELS,
             "category_icons": CATEGORY_ICON_MAP,
             "nav_counts": pending_counts_for_nav(),
-            "db_mode": "Supabase / PostgreSQL" if IS_POSTGRES else "SQLite Lokal",
+            "db_mode": "Supabase / PostgreSQL" if IS_POSTGRES else "Belum terhubung (.env)",
         }
 
-    # Initialize schema & seed data once at startup
-    init_db_schema()
-    with app.app_context():
-        seed_if_empty()
+    # Initialize Supabase schema only when DATABASE_URL is configured
+    if IS_POSTGRES:
+        init_db_schema()
 
     return app
 
@@ -86,7 +84,7 @@ if __name__ == "__main__":
     cfg = Config()
     print("=" * 60)
     print("  RentFlow SaaS (Python / Flask)")
-    print(f"  Database : {'Supabase / PostgreSQL' if cfg.is_postgres else 'SQLite Lokal (' + cfg.SQLITE_PATH + ')'}")
+    print(f"  Database : {'Supabase / PostgreSQL' if cfg.is_postgres else 'BELUM TERHUBUNG (isi DATABASE_URL di .env)'}")
     print(f"  URL      : http://localhost:{cfg.PORT}")
     print("=" * 60)
     app.run(host="0.0.0.0", port=cfg.PORT, debug=cfg.DEBUG)

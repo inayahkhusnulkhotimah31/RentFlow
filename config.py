@@ -1,4 +1,4 @@
-"""Konfigurasi aplikasi RentFlow SaaS (Python / Flask)."""
+"""Konfigurasi aplikasi RentFlow SaaS (Python / Flask + Supabase PostgreSQL)."""
 
 import os
 from pathlib import Path
@@ -11,7 +11,6 @@ load_dotenv(BASE_DIR / ".env")
 class Config:
     SECRET_KEY = os.getenv("SECRET_KEY", "dev-rentflow-secret-change-in-production")
     DATABASE_URL = os.getenv("DATABASE_URL", "").strip()
-    SQLITE_PATH = os.getenv("SQLITE_PATH", str(BASE_DIR / "rentflow_local.db"))
 
     UPLOAD_FOLDER = str(BASE_DIR / "static" / "uploads")
     MAX_CONTENT_LENGTH = 5 * 1024 * 1024  # 5 MB per upload

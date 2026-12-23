@@ -1,12 +1,10 @@
-"""Layer database dual-mode untuk RentFlow SaaS:
-- Jika DATABASE_URL diisi (postgresql://...) -> pakai Supabase / PostgreSQL (pg8000)
-- Jika DATABASE_URL kosong                   -> pakai SQLite lokal (otomatis jalan tanpa setup)
+"""Layer database RentFlow SaaS khusus Supabase / PostgreSQL (pg8000).
+Auto-SQLite telah dinonaktifkan. Isi DATABASE_URL di file .env untuk menghubungkan ke Supabase.
 """
 
 from __future__ import annotations
 
 import re
-import sqlite3
 import ssl
 from contextlib import contextmanager
 from decimal import Decimal
@@ -39,11 +37,16 @@ def _to_pg_query(sql: str) -> str:
 
 
 def _open_pg_connection():
+    if not IS_POSTGRES:
+        raise RuntimeError(
+            "Database belum terhubung. Salin .env.example menjadi .env lalu isi "
+            "DATABASE_URL dengan connection string PostgreSQL dari Supabase."
+        )
+
     import pg8000.dbapi
 
     parsed = urlparse(_cfg.DATABASE_URL)
     ssl_ctx = ssl.create_default_context()
-    # Supabase mengharuskan SSL
     host = parsed.hostname or "localhost"
     if host in ("localhost", "127.0.0.1"):
         ssl_ctx = None
@@ -60,17 +63,10 @@ def _open_pg_connection():
     return conn
 
 
-def _open_sqlite_connection() -> sqlite3.Connection:
-    conn = sqlite3.connect(_cfg.SQLITE_PATH)
-    conn.row_factory = sqlite3.Row
-    conn.execute("PRAGMA foreign_keys = ON")
-    return conn
-
-
 def get_conn():
-    """Ambil koneksi DB per request Flask."""
+    """Ambil koneksi Supabase / PostgreSQL per request Flask."""
     if "db_conn" not in g:
-        g.db_conn = _open_pg_connection() if IS_POSTGRES else _open_sqlite_connection()
+        g.db_conn = _open_pg_connection()
     return g.db_conn
 
 
@@ -86,20 +82,15 @@ def close_conn(_error=None):
 def _exec(sql: str, params: dict[str, Any] | None = None):
     conn = get_conn()
     cur = conn.cursor()
-    if IS_POSTGRES:
-        cur.execute(_to_pg_query(sql), params or {})
-    else:
-        cur.execute(sql, params or {})
+    cur.execute(_to_pg_query(sql), params or {})
     return cur
 
 
 def fetch_all(sql: str, params: dict[str, Any] | None = None) -> list[dict[str, Any]]:
     cur = _exec(sql, params)
     rows = cur.fetchall()
-    if IS_POSTGRES:
-        cols = [d[0] for d in cur.description] if cur.description else []
-        return [_row_to_dict(cols, r) for r in rows]
-    return [dict(r) for r in rows]
+    cols = [d[0] for d in cur.description] if cur.description else []
+    return [_row_to_dict(cols, r) for r in rows]
 
 
 def fetch_one(sql: str, params: dict[str, Any] | None = None) -> dict[str, Any] | None:
@@ -107,10 +98,8 @@ def fetch_one(sql: str, params: dict[str, Any] | None = None) -> dict[str, Any] 
     row = cur.fetchone()
     if not row:
         return None
-    if IS_POSTGRES:
-        cols = [d[0] for d in cur.description] if cur.description else []
-        return _row_to_dict(cols, row)
-    return dict(row)
+    cols = [d[0] for d in cur.description] if cur.description else []
+    return _row_to_dict(cols, row)
 
 
 def fetch_val(sql: str, params: dict[str, Any] | None = None, default: Any = None) -> Any:
@@ -129,16 +118,12 @@ def execute(sql: str, params: dict[str, Any] | None = None, autocommit: bool = T
 
 
 def insert_returning_id(sql: str, params: dict[str, Any] | None = None, autocommit: bool = True) -> int:
-    """Jalankan INSERT dan kembalikan ID baru untuk SQLite maupun PostgreSQL."""
-    if IS_POSTGRES:
-        pg_sql = sql.rstrip().rstrip(";")
-        if "returning" not in pg_sql.lower():
-            pg_sql += " RETURNING id"
-        cur = _exec(pg_sql, params)
-        new_id = int(cur.fetchone()[0])
-    else:
-        cur = _exec(sql, params)
-        new_id = int(cur.lastrowid)
+    """Jalankan INSERT dan kembalikan ID baru dari PostgreSQL."""
+    pg_sql = sql.rstrip().rstrip(";")
+    if "returning" not in pg_sql.lower():
+        pg_sql += " RETURNING id"
+    cur = _exec(pg_sql, params)
+    new_id = int(cur.fetchone()[0])
     if autocommit:
         get_conn().commit()
     return new_id
@@ -156,13 +141,13 @@ def transaction():
         raise
 
 
-def bool_val(flag: bool) -> Any:
-    """True/False untuk PostgreSQL, 1/0 untuk SQLite."""
-    return bool(flag) if IS_POSTGRES else (1 if flag else 0)
+def bool_val(flag: bool) -> bool:
+    """Kembalikan nilai boolean native PostgreSQL."""
+    return bool(flag)
 
 
 def upsert_setting(table: str, key: str, value: str, tenant_id: int | None = None, autocommit: bool = True):
-    """Upsert kompatibel untuk SQLite & PostgreSQL (tanpa sintaks MySQL)."""
+    """Upsert kompatibel PostgreSQL / Supabase."""
     if table == "platform_settings":
         execute(
             """
@@ -186,29 +171,23 @@ def upsert_setting(table: str, key: str, value: str, tenant_id: int | None = Non
 
 
 def init_db_schema():
-    """Buat tabel otomatis saat memakai SQLite lokal (atau jalankan skema Postgres jika belum ada)."""
+    """Jalankan skema database_supabase.sql jika DATABASE_URL sudah dikonfigurasi dan tabel belum ada."""
+    if not IS_POSTGRES:
+        return
+
     base = Path(__file__).resolve().parent
-    if IS_POSTGRES:
-        conn = _open_pg_connection()
-        try:
-            schema_sql = (base / "database_supabase.sql").read_text(encoding="utf-8")
-            cur = conn.cursor()
-            cur.execute("SELECT to_regclass('public.plans')")
-            if cur.fetchone()[0] is None:
-                for stmt in schema_sql.split(";"):
-                    clean = "\n".join(
-                        ln for ln in stmt.splitlines() if not ln.strip().startswith("--")
-                    ).strip()
-                    if clean:
-                        cur.execute(clean)
-                conn.commit()
-        finally:
-            conn.close()
-    else:
-        conn = _open_sqlite_connection()
-        try:
-            schema_sql = (base / "schema_sqlite.sql").read_text(encoding="utf-8")
-            conn.executescript(schema_sql)
+    conn = _open_pg_connection()
+    try:
+        schema_sql = (base / "database_supabase.sql").read_text(encoding="utf-8")
+        cur = conn.cursor()
+        cur.execute("SELECT to_regclass('public.plans')")
+        if cur.fetchone()[0] is None:
+            for stmt in schema_sql.split(";"):
+                clean = "\n".join(
+                    ln for ln in stmt.splitlines() if not ln.strip().startswith("--")
+                ).strip()
+                if clean:
+                    cur.execute(clean)
             conn.commit()
-        finally:
-            conn.close()
+    finally:
+        conn.close()
