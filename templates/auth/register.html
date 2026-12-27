@@ -6,6 +6,9 @@
     <div class="row justify-content-center align-items-center min-vh-100 py-5">
       <div class="col-lg-5 col-md-8">
         <div class="auth-card">
+          <div class="d-lg-none text-center mb-3">
+            <a href="{{ url_for('public.index') }}" class="navbar-brand justify-content-center" style="color:var(--navy) !important;"><div class="brand-icon"><i class="bi bi-camera2"></i></div>Rent<span>Flow</span></a>
+          </div>
           <h2 class="auth-title">Buat Akun Pelanggan</h2>
           <p class="auth-subtitle">Sudah punya akun? <a href="{{ url_for('auth.login') }}">Masuk</a> · Punya bisnis rental? <a href="{{ url_for('auth.register_tenant_view') }}">Buka Toko</a></p>
           {% if errors %}<div class="alert alert-danger">{% for e in errors %}{{ e }}<br>{% endfor %}</div>{% endif %}

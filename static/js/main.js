@@ -160,30 +160,59 @@ window.Toast = Toast;
 })();
 
 // ============================================================
-// ADMIN SIDEBAR TOGGLE
+// SIDEBAR TOGGLE (Admin, Super Admin & Customer)
 // ============================================================
 (function() {
-  const sidebarToggle = document.getElementById('sidebarToggle');
-  const sidebar       = document.getElementById('adminSidebar');
-  const overlay       = document.getElementById('sidebarOverlay');
-  if (!sidebarToggle || !sidebar) return;
+  const sidebar = document.getElementById('adminSidebar') || document.getElementById('customerSidebar');
+  const overlay = document.getElementById('sidebarOverlay') || document.getElementById('customerSidebarOverlay');
+  if (!sidebar) return;
 
-  sidebarToggle.addEventListener('click', () => {
-    if (window.innerWidth < 992) {
-      sidebar.classList.toggle('mobile-open');
-      if (overlay) overlay.classList.toggle('d-none');
-    } else {
-      sidebar.classList.toggle('collapsed');
-      document.querySelector('.admin-main')?.classList.toggle('sidebar-collapsed');
+  const isMobile = () => window.innerWidth < 992;
+
+  const openMobile = () => {
+    sidebar.classList.add('mobile-open');
+    if (overlay) overlay.classList.remove('d-none');
+    document.body.classList.add('sidebar-open');
+  };
+
+  const closeMobile = () => {
+    sidebar.classList.remove('mobile-open');
+    if (overlay) overlay.classList.add('d-none');
+    document.body.classList.remove('sidebar-open');
+  };
+
+  document.addEventListener('click', (e) => {
+    const toggleBtn = e.target.closest('#sidebarToggle, #customerSidebarToggle, [data-sidebar-toggle]');
+    if (toggleBtn) {
+      if (isMobile()) {
+        if (sidebar.classList.contains('mobile-open')) closeMobile();
+        else openMobile();
+      } else if (sidebar.id === 'adminSidebar') {
+        sidebar.classList.toggle('collapsed');
+        document.querySelector('.admin-main')?.classList.toggle('sidebar-collapsed');
+      }
+      return;
+    }
+    if (e.target.closest('[data-sidebar-close]') || (overlay && e.target === overlay)) {
+      closeMobile();
+      return;
+    }
+    if (isMobile() && e.target.closest('.sidebar-item')) {
+      closeMobile();
     }
   });
 
-  if (overlay) {
-    overlay.addEventListener('click', () => {
-      sidebar.classList.remove('mobile-open');
-      overlay.classList.add('d-none');
-    });
-  }
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && sidebar.classList.contains('mobile-open')) {
+      closeMobile();
+    }
+  });
+
+  window.addEventListener('resize', () => {
+    if (!isMobile() && sidebar.classList.contains('mobile-open')) {
+      closeMobile();
+    }
+  });
 })();
 
 // ============================================================

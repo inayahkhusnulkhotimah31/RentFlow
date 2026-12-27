@@ -1,17 +1,18 @@
-<div id="sidebarOverlay" class="d-none d-lg-none position-fixed top-0 start-0 w-100 h-100" style="background:rgba(0,0,0,.5);z-index:99;"></div>
+<div id="sidebarOverlay" class="sidebar-overlay d-none d-lg-none"></div>
 <aside class="admin-sidebar" id="adminSidebar">
   <div class="sidebar-logo">
     <div class="sidebar-logo-icon"><i class="bi bi-camera2"></i></div>
-    <div>
+    <div style="min-width:0;">
       <span class="sidebar-logo-text">Rent<span>Flow</span></span>
       {% if current_tenant %}
-      <div style="font-size:.66rem;color:rgba(255,255,255,.6);max-width:145px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">{{ current_tenant.name }}</div>
+      <div style="font-size:.66rem;color:rgba(255,255,255,.6);max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">{{ current_tenant.name }}</div>
       {% endif %}
     </div>
+    <button type="button" class="sidebar-close-btn d-lg-none" data-sidebar-close aria-label="Tutup menu"><i class="bi bi-x-lg"></i></button>
   </div>
 
   {% if current_tenant %}
-  <div style="padding:.5rem 1.25rem .75rem;">
+  <div class="sidebar-tenant-pill" style="padding:.5rem 1.25rem .75rem;">
     <a href="{{ url_for('admin.subscription') }}" class="d-flex justify-content-between align-items-center text-decoration-none px-2 py-1 rounded" style="background:rgba(255,255,255,.08);color:rgba(255,255,255,.85);font-size:.72rem;">
       <span>Paket: <strong>{{ current_tenant.plan_name }}</strong></span>
       <span class="badge {{ 'bg-success' if current_tenant.status == 'active' else ('bg-warning text-dark' if current_tenant.status == 'trial' else 'bg-danger') }}">{{ current_tenant.status|capitalize }}</span>

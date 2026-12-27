@@ -4,16 +4,23 @@
 <div class="admin-wrapper">
   {% include 'partials/admin_sidebar.html' %}
   <div class="admin-main">
-    <header class="admin-topbar"><div><h1 class="admin-page-title">Booking {{ booking.booking_code }}</h1><a href="{{ url_for('admin.bookings') }}" style="font-size:.82rem;">← Kembali</a></div></header>
+    <header class="admin-topbar">
+      <div class="d-flex align-items-center gap-2 gap-sm-3 flex-grow-1" style="min-width:0;">
+        <button id="sidebarToggle" type="button" class="btn btn-sm btn-outline-secondary d-lg-none sidebar-toggle-btn" aria-label="Menu"><i class="bi bi-list fs-5"></i></button>
+        <div style="min-width:0;"><h1 class="admin-page-title">Booking {{ booking.booking_code }}</h1><a href="{{ url_for('admin.bookings') }}" style="font-size:.82rem;">← Kembali</a></div>
+      </div>
+    </header>
     <div class="admin-content">
       <div class="row g-4">
         <div class="col-lg-8">
           <div class="rf-card mb-4">
             <div class="rf-card-header"><span class="rf-card-title">Produk Disewa</span><span class="status-badge status-{{ booking.status }}">{{ booking.status|capitalize }}</span></div>
+            <div class="table-responsive">
             <table class="rf-table">
               <thead><tr><th>Produk</th><th>Qty</th><th>Harga/Hari</th><th>Subtotal</th></tr></thead>
               <tbody>{% for it in items %}<tr><td><strong>{{ it.product_name }}</strong><div style="font-size:.75rem;color:var(--gray-400);">{{ it.code }}</div></td><td>{{ it.quantity }}</td><td>{{ it.price_per_day|rp }}</td><td style="font-weight:700;">{{ it.subtotal|rp }}</td></tr>{% endfor %}</tbody>
             </table>
+            </div>
           </div>
           <div class="rf-card mb-4 p-4">
             <h6 class="fw-bold mb-2">Pembayaran</h6>

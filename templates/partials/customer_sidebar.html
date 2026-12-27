@@ -1,7 +1,9 @@
-<aside class="customer-sidebar d-none d-lg-flex flex-column">
+<div id="customerSidebarOverlay" class="sidebar-overlay d-none d-lg-none"></div>
+<aside class="customer-sidebar" id="customerSidebar">
   <div class="sidebar-logo">
     <div class="sidebar-logo-icon"><i class="bi bi-camera2"></i></div>
     <span class="sidebar-logo-text">Rent<span>Flow</span></span>
+    <button type="button" class="sidebar-close-btn d-lg-none" data-sidebar-close aria-label="Tutup menu"><i class="bi bi-x-lg"></i></button>
   </div>
   <nav class="sidebar-nav flex-1">
     <a href="{{ url_for('customer.dashboard') }}" class="sidebar-item {{ 'active' if request.endpoint == 'customer.dashboard' }}"><i class="bi bi-grid-1x2"></i><span>Dashboard</span></a>

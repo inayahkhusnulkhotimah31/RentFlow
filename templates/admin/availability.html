@@ -5,22 +5,25 @@
   {% include 'partials/admin_sidebar.html' %}
   <div class="admin-main">
     <header class="admin-topbar">
-      <div><h1 class="admin-page-title">Cek Ketersediaan Unit</h1><div class="admin-page-subtitle">Validasi tanggal, jam &amp; durasi otomatis untuk mencegah double booking</div></div>
+      <div class="d-flex align-items-center gap-2 gap-sm-3 flex-grow-1" style="min-width:0;">
+        <button id="sidebarToggle" type="button" class="btn btn-sm btn-outline-secondary d-lg-none sidebar-toggle-btn" aria-label="Menu"><i class="bi bi-list fs-5"></i></button>
+        <div style="min-width:0;"><h1 class="admin-page-title">Cek Ketersediaan Unit</h1><div class="admin-page-subtitle">Validasi tanggal, jam &amp; durasi otomatis untuk mencegah double booking</div></div>
+      </div>
     </header>
     <div class="admin-content">
       <div class="rf-card p-4 mb-4">
         <form method="GET" class="row g-3 align-items-end">
-          <div class="col-md-2">
+          <div class="col-12 col-sm-6 col-xl-2">
             <label class="rf-label">Durasi</label>
             <select name="duration_type" class="rf-input" style="padding:.68rem .9rem;">
               {% for k, v in duration_labels.items() %}<option value="{{ k }}" {{ 'selected' if duration_type == k }}>{{ v }}</option>{% endfor %}
             </select>
           </div>
-          <div class="col-md-2"><label class="rf-label">Tgl Mulai</label><input type="date" name="start_date" class="rf-input" value="{{ start_date }}" required></div>
-          <div class="col-md-2"><label class="rf-label">Jam Mulai</label><input type="time" name="start_time" class="rf-input" value="{{ start_time }}" required></div>
-          <div class="col-md-2"><label class="rf-label">Tgl Selesai (Harian)</label><input type="date" name="end_date" class="rf-input" value="{{ end_date }}"></div>
-          <div class="col-md-2"><label class="rf-label">Jumlah Unit</label><input type="number" name="quantity" class="rf-input" min="1" value="{{ qty }}"></div>
-          <div class="col-md-2"><button class="btn-rf-primary w-100" style="padding:.72rem;"><i class="bi bi-search"></i> Cek</button></div>
+          <div class="col-6 col-sm-6 col-xl-2"><label class="rf-label">Tgl Mulai</label><input type="date" name="start_date" class="rf-input" value="{{ start_date }}" required></div>
+          <div class="col-6 col-sm-6 col-xl-2"><label class="rf-label">Jam Mulai</label><input type="time" name="start_time" class="rf-input" value="{{ start_time }}" required></div>
+          <div class="col-6 col-sm-6 col-xl-2"><label class="rf-label">Tgl Selesai</label><input type="date" name="end_date" class="rf-input" value="{{ end_date }}"></div>
+          <div class="col-6 col-sm-6 col-xl-2"><label class="rf-label">Jumlah Unit</label><input type="number" name="quantity" class="rf-input" min="1" value="{{ qty }}"></div>
+          <div class="col-12 col-sm-6 col-xl-2"><button class="btn-rf-primary w-100 justify-content-center" style="padding:.72rem;"><i class="bi bi-search"></i> Cek</button></div>
         </form>
         <div class="mt-3" style="font-size:.82rem;color:var(--gray-500);">
           Jadwal dicek: <strong>{{ start_date|date_id }} {{ start_time }}</strong> → <strong>{{ end_date|date_id }} {{ end_time }}</strong> ({{ duration_labels.get(duration_type, duration_type) }})

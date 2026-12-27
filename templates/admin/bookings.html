@@ -4,7 +4,12 @@
 <div class="admin-wrapper">
   {% include 'partials/admin_sidebar.html' %}
   <div class="admin-main">
-    <header class="admin-topbar"><div><h1 class="admin-page-title">Manajemen Booking</h1><div class="admin-page-subtitle">{{ total }} booking ditemukan</div></div></header>
+    <header class="admin-topbar">
+      <div class="d-flex align-items-center gap-2 gap-sm-3 flex-grow-1" style="min-width:0;">
+        <button id="sidebarToggle" type="button" class="btn btn-sm btn-outline-secondary d-lg-none sidebar-toggle-btn" aria-label="Menu"><i class="bi bi-list fs-5"></i></button>
+        <div style="min-width:0;"><h1 class="admin-page-title">Manajemen Booking</h1><div class="admin-page-subtitle">{{ total }} booking ditemukan</div></div>
+      </div>
+    </header>
     <div class="admin-content">
       <div class="d-flex gap-2 flex-wrap mb-3">
         {% for v, l in [('','Semua'),('pending','Pending'),('confirmed','Dikonfirmasi'),('active','Aktif'),('completed','Selesai'),('cancelled','Dibatalkan'),('rejected','Ditolak')] %}
@@ -14,10 +19,10 @@
       <div class="rf-card mb-3 p-3">
         <form method="GET" class="row g-2">
           {% if status %}<input type="hidden" name="status" value="{{ status }}">{% endif %}
-          <div class="col-md-5"><input type="text" name="search" class="rf-input" placeholder="Kode, nama, email..." value="{{ search }}"></div>
-          <div class="col-md-3"><input type="date" name="start_date" class="rf-input" value="{{ start_date }}"></div>
-          <div class="col-md-2"><input type="date" name="end_date" class="rf-input" value="{{ end_date }}"></div>
-          <div class="col-md-2"><button class="btn-rf-primary w-100" style="padding:.7rem;">Filter</button></div>
+          <div class="col-12 col-md-5"><input type="text" name="search" class="rf-input" placeholder="Kode, nama, email..." value="{{ search }}"></div>
+          <div class="col-6 col-md-3"><input type="date" name="start_date" class="rf-input" value="{{ start_date }}"></div>
+          <div class="col-6 col-md-2"><input type="date" name="end_date" class="rf-input" value="{{ end_date }}"></div>
+          <div class="col-12 col-md-2"><button class="btn-rf-primary w-100 justify-content-center" style="padding:.7rem;">Filter</button></div>
         </form>
       </div>
       <div class="rf-card"><div style="overflow-x:auto;">

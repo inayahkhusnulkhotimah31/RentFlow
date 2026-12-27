@@ -4,7 +4,12 @@
 <div class="admin-wrapper">
   {% include 'partials/superadmin_sidebar.html' %}
   <div class="admin-main">
-    <header class="admin-topbar"><h1 class="admin-page-title">Pengaturan Platform SaaS</h1></header>
+    <header class="admin-topbar">
+      <div class="d-flex align-items-center gap-2 gap-sm-3 flex-grow-1" style="min-width:0;">
+        <button id="sidebarToggle" type="button" class="btn btn-sm btn-outline-secondary d-lg-none sidebar-toggle-btn" aria-label="Menu"><i class="bi bi-list fs-5"></i></button>
+        <h1 class="admin-page-title">Pengaturan Platform SaaS</h1>
+      </div>
+    </header>
     <div class="admin-content" style="max-width:800px;">
       <form method="POST" enctype="multipart/form-data">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
@@ -13,15 +18,15 @@
           <div class="row g-3">
             <div class="col-md-6"><label class="rf-label">Nama Platform</label><input type="text" name="platform_name" class="rf-input" value="{{ cfg.get('platform_name','RentFlow') }}"></div>
             <div class="col-md-6"><label class="rf-label">Tagline</label><input type="text" name="platform_tagline" class="rf-input" value="{{ cfg.get('platform_tagline','') }}"></div>
-            <div class="col-md-4"><label class="rf-label">Trial (Hari)</label><input type="number" name="trial_days" class="rf-input" value="{{ cfg.get('trial_days','14') }}"></div>
-            <div class="col-md-4"><label class="rf-label">Email</label><input type="email" name="contact_email" class="rf-input" value="{{ cfg.get('contact_email','') }}"></div>
-            <div class="col-md-4"><label class="rf-label">WhatsApp</label><input type="text" name="contact_whatsapp" class="rf-input" value="{{ cfg.get('contact_whatsapp','') }}"></div>
+            <div class="col-12 col-sm-6 col-md-4"><label class="rf-label">Trial (Hari)</label><input type="number" name="trial_days" class="rf-input" value="{{ cfg.get('trial_days','14') }}"></div>
+            <div class="col-12 col-sm-6 col-md-4"><label class="rf-label">Email</label><input type="email" name="contact_email" class="rf-input" value="{{ cfg.get('contact_email','') }}"></div>
+            <div class="col-12 col-sm-6 col-md-4"><label class="rf-label">WhatsApp</label><input type="text" name="contact_whatsapp" class="rf-input" value="{{ cfg.get('contact_whatsapp','') }}"></div>
             <div class="col-md-6"><label class="rf-label">Telepon</label><input type="text" name="contact_phone" class="rf-input" value="{{ cfg.get('contact_phone','') }}"></div>
             <div class="col-12"><label class="rf-label">Alamat HQ</label><textarea name="contact_address" class="rf-input" rows="2">{{ cfg.get('contact_address','') }}</textarea></div>
           </div>
         </div>
         <div class="rf-card p-4 mb-3">
-          <div class="d-flex justify-content-between align-items-center mb-3">
+          <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
             <h6 class="fw-bold mb-0"><i class="bi bi-qr-code me-2 text-success"></i>Pembayaran Langganan SaaS (QRIS Saja)</h6>
             <span class="badge bg-success-subtle text-success border border-success-subtle">QRIS Only</span>
           </div>

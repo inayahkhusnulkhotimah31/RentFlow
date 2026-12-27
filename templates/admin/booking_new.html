@@ -5,7 +5,10 @@
   {% include 'partials/admin_sidebar.html' %}
   <div class="admin-main">
     <header class="admin-topbar">
-      <div><h1 class="admin-page-title">Form Transaksi Penyewaan (Kasir / WA)</h1><div class="admin-page-subtitle">Validasi jadwal otomatis &amp; pencatatan biaya pengantaran (ongkir)</div></div>
+      <div class="d-flex align-items-center gap-2 gap-sm-3 flex-grow-1" style="min-width:0;">
+        <button id="sidebarToggle" type="button" class="btn btn-sm btn-outline-secondary d-lg-none sidebar-toggle-btn" aria-label="Menu"><i class="bi bi-list fs-5"></i></button>
+        <div style="min-width:0;"><h1 class="admin-page-title">Form Transaksi Penyewaan (Kasir / WA)</h1><div class="admin-page-subtitle">Validasi jadwal otomatis &amp; pencatatan biaya pengantaran (ongkir)</div></div>
+      </div>
     </header>
     <div class="admin-content" style="max-width:860px;">
       {% if errors %}<div class="alert alert-danger">{% for e in errors %}{{ e }}<br>{% endfor %}</div>{% endif %}
@@ -35,15 +38,15 @@
               {% endfor %}
             </select>
           </div>
-          <div class="col-md-3"><label class="rf-label">Durasi Sewa</label>
+          <div class="col-12 col-sm-6 col-md-3"><label class="rf-label">Durasi Sewa</label>
             <select name="duration_type" class="rf-input" style="padding:.68rem .9rem;">
               {% for k, v in duration_labels.items() %}<option value="{{ k }}" {{ 'selected' if pre_duration == k }}>{{ v }}</option>{% endfor %}
             </select>
           </div>
-          <div class="col-md-3"><label class="rf-label">Jumlah Unit</label><input type="number" name="quantity" class="rf-input" min="1" value="1"></div>
-          <div class="col-md-4"><label class="rf-label">Tanggal Mulai</label><input type="date" name="start_date" class="rf-input" required value="{{ pre_start_date }}"></div>
-          <div class="col-md-4"><label class="rf-label">Jam Mulai</label><input type="time" name="start_time" class="rf-input" required value="{{ pre_start_time }}"></div>
-          <div class="col-md-4"><label class="rf-label">Tgl Selesai (jika Harian)</label><input type="date" name="end_date" class="rf-input" value="{{ pre_start_date }}"></div>
+          <div class="col-12 col-sm-6 col-md-3"><label class="rf-label">Jumlah Unit</label><input type="number" name="quantity" class="rf-input" min="1" value="1"></div>
+          <div class="col-12 col-sm-4"><label class="rf-label">Tanggal Mulai</label><input type="date" name="start_date" class="rf-input" required value="{{ pre_start_date }}"></div>
+          <div class="col-12 col-sm-4"><label class="rf-label">Jam Mulai</label><input type="time" name="start_time" class="rf-input" required value="{{ pre_start_time }}"></div>
+          <div class="col-12 col-sm-4"><label class="rf-label">Tgl Selesai (jika Harian)</label><input type="date" name="end_date" class="rf-input" value="{{ pre_start_date }}"></div>
         </div>
 
         <h6 class="fw-bold mb-3">3. Pengantaran (Ongkir) &amp; Pembayaran</h6>

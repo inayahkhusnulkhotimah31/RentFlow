@@ -6,11 +6,11 @@
   {% include 'partials/admin_sidebar.html' %}
   <div class="admin-main">
     <header class="admin-topbar">
-      <div class="d-flex align-items-center gap-3">
-        <button id="sidebarToggle" class="btn btn-sm btn-outline-secondary d-lg-none"><i class="bi bi-list fs-5"></i></button>
-        <div><h1 class="admin-page-title">Dashboard {{ tenant.name }}</h1><div class="admin-page-subtitle">{{ business_type_labels.get(tenant.business_type, 'Rental') }} · Paket {{ tenant.plan_name }} · Booking {{ usage.bookings_month }}/{{ '∞' if tenant.max_bookings_per_month == -1 else tenant.max_bookings_per_month }}</div></div>
+      <div class="d-flex align-items-center gap-2 gap-sm-3 flex-grow-1" style="min-width:0;">
+        <button id="sidebarToggle" type="button" class="btn btn-sm btn-outline-secondary d-lg-none sidebar-toggle-btn" aria-label="Menu"><i class="bi bi-list fs-5"></i></button>
+        <div style="min-width:0;"><h1 class="admin-page-title">Dashboard {{ tenant.name }}</h1><div class="admin-page-subtitle">{{ business_type_labels.get(tenant.business_type, 'Rental') }} · Paket {{ tenant.plan_name }} · Booking {{ usage.bookings_month }}/{{ '∞' if tenant.max_bookings_per_month == -1 else tenant.max_bookings_per_month }}</div></div>
       </div>
-      <div class="d-flex gap-2">
+      <div class="d-flex gap-2 flex-wrap">
         <a href="{{ url_for('admin.availability') }}" class="btn-rf-secondary" style="padding:.5rem 1rem;font-size:.82rem;"><i class="bi bi-check2-square"></i> Cek Jadwal</a>
         <a href="{{ url_for('admin.booking_new') }}" class="btn-rf-primary" style="padding:.5rem 1.1rem;font-size:.82rem;"><i class="bi bi-plus-lg"></i> Transaksi Baru</a>
       </div>

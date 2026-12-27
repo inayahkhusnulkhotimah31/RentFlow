@@ -4,7 +4,12 @@
 <div class="customer-layout">
   {% include 'partials/customer_sidebar.html' %}
   <main class="customer-main">
-    <header class="customer-topbar"><div><h1 class="admin-page-title">Booking Saya</h1></div></header>
+    <header class="customer-topbar">
+      <div class="d-flex align-items-center gap-2 gap-sm-3 flex-grow-1" style="min-width:0;">
+        <button id="sidebarToggle" type="button" class="btn btn-sm btn-outline-secondary d-lg-none sidebar-toggle-btn" aria-label="Menu"><i class="bi bi-list fs-5"></i></button>
+        <h1 class="admin-page-title">Booking Saya</h1>
+      </div>
+    </header>
     <div class="customer-content">
       <div class="d-flex gap-2 flex-wrap mb-4">
         {% for v, l in [('','Semua'),('pending','Pending'),('confirmed','Dikonfirmasi'),('active','Aktif'),('completed','Selesai'),('cancelled','Dibatalkan')] %}

@@ -4,7 +4,12 @@
 <div class="admin-wrapper">
   {% include 'partials/superadmin_sidebar.html' %}
   <div class="admin-main">
-    <header class="admin-topbar"><div><h1 class="admin-page-title">Manajemen Tenant</h1><div class="admin-page-subtitle">{{ tenants|length }} toko terdaftar</div></div></header>
+    <header class="admin-topbar">
+      <div class="d-flex align-items-center gap-2 gap-sm-3 flex-grow-1" style="min-width:0;">
+        <button id="sidebarToggle" type="button" class="btn btn-sm btn-outline-secondary d-lg-none sidebar-toggle-btn" aria-label="Menu"><i class="bi bi-list fs-5"></i></button>
+        <div style="min-width:0;"><h1 class="admin-page-title">Manajemen Tenant</h1><div class="admin-page-subtitle">{{ tenants|length }} toko terdaftar</div></div>
+      </div>
+    </header>
     <div class="admin-content">
       <div class="rf-card mb-3 p-3"><form method="GET" class="row g-2"><div class="col-md-5"><input type="text" name="search" class="rf-input" placeholder="Nama toko, slug, email..." value="{{ search }}"></div><div class="col-md-4"><select name="status" class="rf-input" style="padding:.7rem 1rem;"><option value="">Semua Status</option>{% for v in ['trial','active','suspended','expired'] %}<option value="{{ v }}" {{ 'selected' if status == v }}>{{ v|capitalize }}</option>{% endfor %}</select></div><div class="col-md-3"><button class="btn-rf-primary w-100" style="padding:.7rem;">Filter</button></div></form></div>
       <div class="rf-card"><div style="overflow-x:auto;">

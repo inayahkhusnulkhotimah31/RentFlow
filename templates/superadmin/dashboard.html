@@ -6,7 +6,10 @@
   {% include 'partials/superadmin_sidebar.html' %}
   <div class="admin-main">
     <header class="admin-topbar">
-      <div><h1 class="admin-page-title">SaaS Platform Overview</h1><div class="admin-page-subtitle">Pantau tenant, MRR, dan verifikasi langganan ({{ db_mode }})</div></div>
+      <div class="d-flex align-items-center gap-2 gap-sm-3 flex-grow-1" style="min-width:0;">
+        <button id="sidebarToggle" type="button" class="btn btn-sm btn-outline-secondary d-lg-none sidebar-toggle-btn" aria-label="Menu"><i class="bi bi-list fs-5"></i></button>
+        <div style="min-width:0;"><h1 class="admin-page-title">SaaS Platform Overview</h1><div class="admin-page-subtitle">Pantau tenant, MRR, dan verifikasi langganan ({{ db_mode }})</div></div>
+      </div>
       <a href="{{ url_for('superadmin.subscriptions', status='pending') }}" class="btn-rf-primary" style="padding:.5rem 1rem;font-size:.82rem;">Verifikasi Billing ({{ kpi.pending_subs }})</a>
     </header>
     <div class="admin-content">
@@ -25,7 +28,7 @@
         <div class="col-lg-4"><div class="rf-card h-100"><div class="rf-card-header"><span class="rf-card-title">Tenant per Paket</span></div><div class="rf-card-body"><div style="height:240px;"><canvas id="saPlan"></canvas></div></div></div></div>
       </div>
       <div class="row g-4">
-        <div class="col-lg-7"><div class="rf-card"><div class="rf-card-header"><span class="rf-card-title">Tenant Terbaru</span><a href="{{ url_for('superadmin.tenants') }}" style="font-size:.8rem;">Lihat Semua</a></div><table class="rf-table"><thead><tr><th>Toko</th><th>Paket</th><th>Produk</th><th>Booking</th><th>Status</th></tr></thead><tbody>{% for t in recent_tenants %}<tr><td><strong>{{ t.name }}</strong><div style="font-size:.72rem;color:var(--gray-400);">/{{ t.slug }}</div></td><td>{{ t.plan_name }}</td><td>{{ t.product_count }}</td><td>{{ t.booking_count }}</td><td><span class="status-badge {{ 'status-active' if t.status == 'active' else 'status-pending' }}">{{ t.status|capitalize }}</span></td></tr>{% endfor %}</tbody></table></div></div>
+        <div class="col-lg-7"><div class="rf-card"><div class="rf-card-header"><span class="rf-card-title">Tenant Terbaru</span><a href="{{ url_for('superadmin.tenants') }}" style="font-size:.8rem;">Lihat Semua</a></div><div class="table-responsive"><table class="rf-table"><thead><tr><th>Toko</th><th>Paket</th><th>Produk</th><th>Booking</th><th>Status</th></tr></thead><tbody>{% for t in recent_tenants %}<tr><td><strong>{{ t.name }}</strong><div style="font-size:.72rem;color:var(--gray-400);">/{{ t.slug }}</div></td><td>{{ t.plan_name }}</td><td>{{ t.product_count }}</td><td>{{ t.booking_count }}</td><td><span class="status-badge {{ 'status-active' if t.status == 'active' else 'status-pending' }}">{{ t.status|capitalize }}</span></td></tr>{% endfor %}</tbody></table></div></div></div>
         <div class="col-lg-5"><div class="rf-card"><div class="rf-card-header"><span class="rf-card-title">Tagihan Pending</span></div><div class="rf-card-body">{% if not pending_subs %}<p class="mb-0 text-center py-3" style="color:var(--gray-400);">Tidak ada tagihan pending.</p>{% endif %}{% for s in pending_subs %}<div class="d-flex justify-content-between py-2 border-bottom"><div><strong>{{ s.tenant_name }}</strong><div style="font-size:.74rem;color:var(--gray-400);">{{ s.invoice_code }} · {{ s.plan_name }}</div></div><div class="text-end"><strong style="color:var(--blue);">{{ s.amount|rp }}</strong></div></div>{% endfor %}</div></div></div>
       </div>
     </div>

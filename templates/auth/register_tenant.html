@@ -9,8 +9,11 @@
         <h2 style="font-size:2rem;font-weight:800;margin-bottom:1rem;">Digitalisasi Usaha Rental dalam <span style="color:var(--amber);">2 Menit</span></h2>
         <p style="color:rgba(255,255,255,.65);line-height:1.8;">Gratis trial {{ trial_days }} hari tanpa kartu kredit. Dapatkan URL katalog toko sendiri dan dashboard operasional lengkap.</p>
       </div>
-      <div class="col-lg-6 col-md-9">
-        <div class="auth-card">
+      <div class="col-lg-6 col-md-10">
+        <div class="auth-card auth-card-wide">
+          <div class="d-lg-none text-center mb-3">
+            <a href="{{ url_for('public.index') }}" class="navbar-brand justify-content-center" style="color:var(--navy) !important;"><div class="brand-icon"><i class="bi bi-camera2"></i></div>Rent<span>Flow</span></a>
+          </div>
           <h2 class="auth-title">Buka Toko Rental Baru</h2>
           <p class="auth-subtitle">Sudah punya akun? <a href="{{ url_for('auth.login') }}">Masuk</a> · Mau sewa alat? <a href="{{ url_for('auth.register') }}">Daftar Customer</a></p>
           {% if errors %}<div class="alert alert-danger">{% for e in errors %}{{ e }}<br>{% endfor %}</div>{% endif %}

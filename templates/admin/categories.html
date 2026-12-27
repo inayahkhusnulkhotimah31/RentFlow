@@ -4,7 +4,12 @@
 <div class="admin-wrapper">
   {% include 'partials/admin_sidebar.html' %}
   <div class="admin-main">
-    <header class="admin-topbar"><h1 class="admin-page-title">Manajemen Kategori</h1></header>
+    <header class="admin-topbar">
+      <div class="d-flex align-items-center gap-2 gap-sm-3 flex-grow-1" style="min-width:0;">
+        <button id="sidebarToggle" type="button" class="btn btn-sm btn-outline-secondary d-lg-none sidebar-toggle-btn" aria-label="Menu"><i class="bi bi-list fs-5"></i></button>
+        <h1 class="admin-page-title">Manajemen Kategori</h1>
+      </div>
+    </header>
     <div class="admin-content">
       {% if errors %}<div class="alert alert-danger">{% for e in errors %}{{ e }}<br>{% endfor %}</div>{% endif %}
       <div class="row g-4">
@@ -21,6 +26,7 @@
         </div>
         <div class="col-lg-8">
           <div class="rf-card">
+            <div class="table-responsive">
             <table class="rf-table">
               <thead><tr><th>Nama</th><th>Slug</th><th>Produk</th><th>Status</th><th></th></tr></thead>
               <tbody>
@@ -37,6 +43,7 @@
                 {% endfor %}
               </tbody>
             </table>
+            </div>
           </div>
         </div>
       </div>

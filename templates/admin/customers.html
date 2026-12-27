@@ -4,10 +4,15 @@
 <div class="admin-wrapper">
   {% include 'partials/admin_sidebar.html' %}
   <div class="admin-main">
-    <header class="admin-topbar"><h1 class="admin-page-title">Pelanggan Toko</h1></header>
+    <header class="admin-topbar">
+      <div class="d-flex align-items-center gap-2 gap-sm-3 flex-grow-1" style="min-width:0;">
+        <button id="sidebarToggle" type="button" class="btn btn-sm btn-outline-secondary d-lg-none sidebar-toggle-btn" aria-label="Menu"><i class="bi bi-list fs-5"></i></button>
+        <h1 class="admin-page-title">Pelanggan Toko</h1>
+      </div>
+    </header>
     <div class="admin-content">
-      <div class="rf-card mb-3 p-3"><form method="GET" class="d-flex gap-2"><input type="text" name="search" class="rf-input" placeholder="Nama, email, atau telepon..." value="{{ search }}"><button class="btn-rf-primary" style="padding:.7rem 1.5rem;">Cari</button></form></div>
-      <div class="rf-card"><table class="rf-table">
+      <div class="rf-card mb-3 p-3"><form method="GET" class="d-flex gap-2"><input type="text" name="search" class="rf-input" style="min-width:0;" placeholder="Nama, email, atau telepon..." value="{{ search }}"><button class="btn-rf-primary flex-shrink-0" style="padding:.7rem 1.25rem;">Cari</button></form></div>
+      <div class="rf-card"><div class="table-responsive"><table class="rf-table">
         <thead><tr><th>Pelanggan</th><th>Kontak</th><th>Total Booking</th><th>Aktif</th><th>Status</th></tr></thead>
         <tbody>
           {% if not customers %}<tr><td colspan="5" class="text-center py-4" style="color:var(--gray-400);">Belum ada pelanggan di toko ini.</td></tr>{% endif %}
@@ -15,7 +20,7 @@
           <tr><td><strong>{{ c.name }}</strong><div style="font-size:.75rem;color:var(--gray-400);">{{ c.email }}</div></td><td>{{ c.phone or '-' }}</td><td><strong>{{ c.booking_count }}</strong></td><td>{{ c.active_rentals }}</td><td><span class="status-badge {{ 'status-active' if c.is_active else 'status-cancelled' }}">{{ 'Aktif' if c.is_active else 'Nonaktif' }}</span></td></tr>
           {% endfor %}
         </tbody>
-      </table></div>
+      </table></div></div>
     </div>
   </div>
 </div>

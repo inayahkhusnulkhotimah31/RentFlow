@@ -4,9 +4,14 @@
 <div class="admin-wrapper">
   {% include 'partials/superadmin_sidebar.html' %}
   <div class="admin-main">
-    <header class="admin-topbar"><div><h1 class="admin-page-title">Langganan &amp; Billing SaaS</h1><div class="admin-page-subtitle">Verifikasi bukti pembayaran QRIS dari pemilik toko</div></div></header>
+    <header class="admin-topbar">
+      <div class="d-flex align-items-center gap-2 gap-sm-3 flex-grow-1" style="min-width:0;">
+        <button id="sidebarToggle" type="button" class="btn btn-sm btn-outline-secondary d-lg-none sidebar-toggle-btn" aria-label="Menu"><i class="bi bi-list fs-5"></i></button>
+        <div style="min-width:0;"><h1 class="admin-page-title">Langganan &amp; Billing SaaS</h1><div class="admin-page-subtitle">Verifikasi bukti pembayaran QRIS dari pemilik toko</div></div>
+      </div>
+    </header>
     <div class="admin-content">
-      <div class="d-flex gap-2 mb-3">
+      <div class="d-flex gap-2 flex-wrap mb-3">
         {% for v, l in [('','Semua'),('pending','Pending'),('active','Active'),('rejected','Rejected')] %}
         <a href="{{ url_for('superadmin.subscriptions', status=v) }}" class="btn btn-sm {{ 'btn-primary' if status_filter == v else 'btn-outline-secondary' }}" style="border-radius:20px;">{{ l }}</a>
         {% endfor %}
