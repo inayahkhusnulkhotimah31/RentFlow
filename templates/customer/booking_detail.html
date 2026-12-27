@@ -42,9 +42,19 @@
                 {% endif %}
               {% else %}
                 <p style="color:var(--gray-400);">Belum ada bukti pembayaran.</p>
+                {% if booking.status == 'pending' %}
+                <div class="alert alert-warning py-2 px-3 mb-3" style="font-size:.82rem;">
+                  <i class="bi bi-clock-history me-1"></i>Harap upload bukti pembayaran dalam <strong>{{ timeout_hours }} jam</strong> setelah booking dibuat, jika tidak booking akan <strong>otomatis dibatalkan</strong> dan jadwal unit dibuka kembali.
+                </div>
+                {% endif %}
                 {% if booking.status in ('pending','confirmed') %}
                 <a href="{{ url_for('customer.payments', booking_id=booking.id) }}" class="btn-rf-primary" style="font-size:.85rem;"><i class="bi bi-upload"></i> Upload Bukti Bayar</a>
                 {% endif %}
+              {% endif %}
+              {% if booking.status == 'cancelled' and booking.cancel_reason %}
+              <div class="alert alert-danger py-2 px-3 mt-3 mb-0" style="font-size:.82rem;">
+                <i class="bi bi-x-circle me-1"></i><strong>Alasan Pembatalan:</strong> {{ booking.cancel_reason }}
+              </div>
               {% endif %}
             </div>
           </div>

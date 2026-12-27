@@ -6,7 +6,7 @@
   <div class="admin-main">
     <header class="admin-topbar"><h1 class="admin-page-title">Pengaturan Platform SaaS</h1></header>
     <div class="admin-content" style="max-width:800px;">
-      <form method="POST">
+      <form method="POST" enctype="multipart/form-data">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <div class="rf-card p-4 mb-3">
           <h6 class="fw-bold mb-3">Identitas Platform</h6>
@@ -21,11 +21,42 @@
           </div>
         </div>
         <div class="rf-card p-4 mb-3">
-          <h6 class="fw-bold mb-3">Rekening Penagihan Langganan SaaS</h6>
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h6 class="fw-bold mb-0"><i class="bi bi-qr-code me-2 text-success"></i>Pembayaran Langganan SaaS (QRIS Saja)</h6>
+            <span class="badge bg-success-subtle text-success border border-success-subtle">QRIS Only</span>
+          </div>
           <div class="row g-3">
-            <div class="col-md-4"><label class="rf-label">Bank</label><input type="text" name="bank_name" class="rf-input" value="{{ cfg.get('bank_name','') }}"></div>
-            <div class="col-md-4"><label class="rf-label">No. Rekening</label><input type="text" name="bank_account" class="rf-input" value="{{ cfg.get('bank_account','') }}"></div>
-            <div class="col-md-4"><label class="rf-label">Atas Nama</label><input type="text" name="bank_holder" class="rf-input" value="{{ cfg.get('bank_holder','') }}"></div>
+            <div class="col-md-6">
+              <label class="rf-label">Nama Merchant QRIS</label>
+              <input type="text" name="qris_merchant_name" class="rf-input" placeholder="Contoh: RentFlow SaaS Indonesia" value="{{ cfg.get('qris_merchant_name', cfg.get('bank_holder', 'RentFlow SaaS Indonesia')) }}">
+            </div>
+            <div class="col-md-6">
+              <label class="rf-label">NMID (opsional)</label>
+              <input type="text" name="qris_nmid" class="rf-input" placeholder="Contoh: ID1020000000000" value="{{ cfg.get('qris_nmid','') }}">
+            </div>
+            <div class="col-md-7">
+              <label class="rf-label">Upload Gambar Kode QRIS (JPG/PNG/WEBP, max 5 MB)</label>
+              <input type="file" name="qris_image" class="form-control" accept="image/jpeg,image/png,image/webp">
+              <div style="font-size:.76rem;color:var(--gray-500);margin-top:.35rem;">Gambar ini akan ditampilkan kepada pemilik toko saat upgrade atau perpanjang paket di halaman Langganan.</div>
+              {% if cfg.get('qris_image') %}
+              <label class="d-flex align-items-center gap-2 mt-2" style="font-size:.82rem;color:var(--danger);cursor:pointer;">
+                <input type="checkbox" name="remove_qris" value="1"> Hapus gambar QRIS saat ini
+              </label>
+              {% endif %}
+            </div>
+            <div class="col-md-5 text-center">
+              {% if cfg.get('qris_image') %}
+              <div class="p-2 border rounded bg-white d-inline-block">
+                <img src="{{ url_for('static', filename='uploads/qris/' ~ cfg.get('qris_image')) }}" alt="QRIS RentFlow" style="max-width:170px;max-height:170px;object-fit:contain;border-radius:6px;">
+              </div>
+              <div style="font-size:.72rem;color:var(--gray-500);margin-top:.25rem;">QRIS Aktif</div>
+              {% else %}
+              <div class="p-4 border border-dashed rounded text-center" style="background:var(--gray-50);color:var(--gray-400);font-size:.8rem;">
+                <i class="bi bi-qr-code-scan" style="font-size:2rem;display:block;margin-bottom:.35rem;"></i>
+                Belum ada gambar QRIS
+              </div>
+              {% endif %}
+            </div>
           </div>
         </div>
         <button class="btn-rf-primary"><i class="bi bi-check-lg"></i> Simpan Pengaturan</button>

@@ -1,6 +1,6 @@
 """Entry point aplikasi RentFlow SaaS (Python / Flask + Supabase-ready)."""
 
-from flask import Flask
+from flask import Flask, request
 
 from config import Config
 from db import IS_POSTGRES, close_conn, init_db_schema
@@ -23,6 +23,7 @@ from helpers import (
     is_tenant_owner,
     pending_counts_for_nav,
     product_image_url,
+    run_maintenance_sweeps,
 )
 from routes.admin import admin_bp
 from routes.auth import auth_bp
@@ -36,6 +37,11 @@ def create_app() -> Flask:
     app.config.from_object(Config)
 
     app.teardown_appcontext(close_conn)
+
+    @app.before_request
+    def _auto_safeguards():
+        if IS_POSTGRES and request.endpoint and request.endpoint != "static":
+            run_maintenance_sweeps()
 
     # Register blueprints
     app.register_blueprint(public_bp)

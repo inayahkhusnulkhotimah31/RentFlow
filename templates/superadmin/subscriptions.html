@@ -4,7 +4,7 @@
 <div class="admin-wrapper">
   {% include 'partials/superadmin_sidebar.html' %}
   <div class="admin-main">
-    <header class="admin-topbar"><h1 class="admin-page-title">Langganan &amp; Billing SaaS</h1></header>
+    <header class="admin-topbar"><div><h1 class="admin-page-title">Langganan &amp; Billing SaaS</h1><div class="admin-page-subtitle">Verifikasi bukti pembayaran QRIS dari pemilik toko</div></div></header>
     <div class="admin-content">
       <div class="d-flex gap-2 mb-3">
         {% for v, l in [('','Semua'),('pending','Pending'),('active','Active'),('rejected','Rejected')] %}

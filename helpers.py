@@ -7,12 +7,14 @@ import json
 import os
 import re
 import secrets
+import threading
+import time
 from datetime import datetime, timedelta, date
 from functools import wraps
 from pathlib import Path
 from typing import Any
 
-from flask import flash, redirect, request, session, url_for
+from flask import flash, g, redirect, request, session, url_for
 from werkzeug.security import check_password_hash, generate_password_hash
 
 from config import Config
@@ -125,19 +127,46 @@ def verify_csrf() -> bool:
     return bool(sent) and hmac.compare_digest(csrf_token(), sent)
 
 
-# ---------- Settings ----------
+# ---------- Settings (dengan cache memori 60 detik) ----------
+
+_SETTINGS_TTL = 60.0
+_platform_cache: tuple[float, dict[str, str]] | None = None
+_tenant_settings_cache: dict[int, tuple[float, dict[str, str]]] = {}
+_tenant_cache: dict[int, tuple[float, dict[str, Any] | None]] = {}
+
+
+def invalidate_settings_cache() -> None:
+    global _platform_cache
+    _platform_cache = None
+
+
+def invalidate_tenant_cache(tenant_id: int | None = None) -> None:
+    if tenant_id is None:
+        _tenant_settings_cache.clear()
+        _tenant_cache.clear()
+    else:
+        _tenant_settings_cache.pop(tenant_id, None)
+        _tenant_cache.pop(tenant_id, None)
+
 
 def get_platform_setting(key: str, default: str = "") -> str:
-    val = fetch_val("SELECT value FROM platform_settings WHERE key = :k LIMIT 1", {"k": key})
-    return str(val) if val is not None else default
+    global _platform_cache
+    now = time.monotonic()
+    if _platform_cache is None or now - _platform_cache[0] > _SETTINGS_TTL:
+        rows = fetch_all("SELECT key, value FROM platform_settings")
+        _platform_cache = (now, {r["key"]: str(r["value"]) for r in rows if r.get("value") is not None})
+    return _platform_cache[1].get(key, default)
 
 
 def get_tenant_setting(tenant_id: int, key: str, default: str = "") -> str:
-    val = fetch_val(
-        "SELECT value FROM settings WHERE tenant_id = :tid AND key = :k LIMIT 1",
-        {"tid": tenant_id, "k": key},
-    )
-    return str(val) if val is not None else default
+    now = time.monotonic()
+    cached = _tenant_settings_cache.get(tenant_id)
+    if cached is None or now - cached[0] > _SETTINGS_TTL:
+        rows = fetch_all("SELECT key, value FROM settings WHERE tenant_id = :tid", {"tid": tenant_id})
+        data = {r["key"]: str(r["value"]) for r in rows if r.get("value") is not None}
+        _tenant_settings_cache[tenant_id] = (now, data)
+        cached = (now, data)
+    return cached[1].get(key, default)
 
 
 # ---------- Auth & Roles ----------
@@ -261,7 +290,11 @@ def authenticate_user(email: str, password: str) -> dict[str, Any]:
 # ---------- Tenant & Quota Helpers ----------
 
 def get_tenant(tenant_id: int) -> dict[str, Any] | None:
-    return fetch_one(
+    now = time.monotonic()
+    cached = _tenant_cache.get(tenant_id)
+    if cached is not None and now - cached[0] <= _SETTINGS_TTL:
+        return cached[1]
+    row = fetch_one(
         """
         SELECT t.*, p.code AS plan_code, p.name AS plan_name,
                p.price_monthly, p.price_yearly,
@@ -272,6 +305,8 @@ def get_tenant(tenant_id: int) -> dict[str, Any] | None:
         """,
         {"id": tenant_id},
     )
+    _tenant_cache[tenant_id] = (now, row)
+    return row
 
 
 def get_tenant_usage(tenant_id: int) -> dict[str, int]:
@@ -616,9 +651,12 @@ def save_image_upload(file_storage, subfolder: str, prefix: str = "img") -> tupl
 
 
 def pending_counts_for_nav() -> dict[str, int]:
-    """Badge angka untuk sidebar admin & super admin."""
+    """Badge angka untuk sidebar admin & super admin (hindari query berulang)."""
+    if hasattr(g, "nav_counts"):
+        return g.nav_counts
     counts = {"bookings": 0, "subscriptions": 0}
-    if is_admin() and current_tenant_id():
+    ep = request.endpoint or ""
+    if ep.startswith("admin.") and is_admin() and current_tenant_id():
         counts["bookings"] = int(
             fetch_val(
                 "SELECT COUNT(*) FROM bookings WHERE tenant_id = :tid AND status = 'pending'",
@@ -626,8 +664,116 @@ def pending_counts_for_nav() -> dict[str, int]:
                 0,
             )
         )
-    if is_super_admin():
+    elif ep.startswith("superadmin.") and is_super_admin():
         counts["subscriptions"] = int(
             fetch_val("SELECT COUNT(*) FROM subscriptions WHERE status = 'pending'", default=0)
         )
+    g.nav_counts = counts
     return counts
+
+
+# ---------- Automatic SaaS & Booking Safeguards (throttled 60s) ----------
+
+_SWEEP_TTL = 60.0
+_last_sweep_at = 0.0
+_sweep_lock = threading.Lock()
+
+
+def run_maintenance_sweeps(force: bool = False) -> dict[str, int]:
+    """Jalankan pengaman otomatis maksimal sekali per 60 detik:
+    1. Auto-expire subscription berbayar & trial tenant yang melewati tanggal akhir.
+    2. Auto-cancel booking 'pending' yang belum ada bukti bayar melewati batas waktu (default 2 jam).
+    """
+    global _last_sweep_at
+    now = time.monotonic()
+    if not force and now - _last_sweep_at < _SWEEP_TTL:
+        return {"expired_subs": 0, "expired_tenants": 0, "cancelled_bookings": 0}
+
+    if not _sweep_lock.acquire(blocking=False):
+        return {"expired_subs": 0, "expired_tenants": 0, "cancelled_bookings": 0}
+
+    result = {"expired_subs": 0, "expired_tenants": 0, "cancelled_bookings": 0}
+    try:
+        # Double-check after acquiring lock
+        if not force and time.monotonic() - _last_sweep_at < _SWEEP_TTL:
+            return result
+        _last_sweep_at = time.monotonic()
+
+        with transaction():
+            # 1a. Expire active subscriptions past end_date
+            result["expired_subs"] = execute(
+                """
+                UPDATE subscriptions
+                SET status = 'expired', updated_at = CURRENT_TIMESTAMP
+                WHERE status = 'active'
+                  AND end_date IS NOT NULL
+                  AND end_date < CURRENT_DATE
+                """,
+                autocommit=False,
+            )
+
+            # 1b. Expire trial tenants past trial_ends_at OR active tenants whose subscription expired
+            result["expired_tenants"] = execute(
+                """
+                UPDATE tenants
+                SET status = 'expired', updated_at = CURRENT_TIMESTAMP
+                WHERE (
+                    status = 'trial'
+                    AND trial_ends_at IS NOT NULL
+                    AND trial_ends_at < CURRENT_TIMESTAMP
+                ) OR (
+                    status = 'active'
+                    AND EXISTS (
+                        SELECT 1 FROM subscriptions s
+                        WHERE s.tenant_id = tenants.id AND s.status = 'expired'
+                    )
+                    AND NOT EXISTS (
+                        SELECT 1 FROM subscriptions s2
+                        WHERE s2.tenant_id = tenants.id
+                          AND s2.status = 'active'
+                          AND (s2.end_date IS NULL OR s2.end_date >= CURRENT_DATE)
+                    )
+                )
+                """,
+                autocommit=False,
+            )
+
+            # 2. Auto-cancel unpaid pending bookings past payment_timeout_hours (default 2 jam)
+            result["cancelled_bookings"] = execute(
+                """
+                UPDATE bookings
+                SET status = 'cancelled',
+                    cancelled_at = CURRENT_TIMESTAMP,
+                    cancel_reason = 'Otomatis dibatalkan: batas waktu pembayaran habis',
+                    updated_at = CURRENT_TIMESTAMP
+                WHERE status = 'pending'
+                  AND NOT EXISTS (
+                      SELECT 1 FROM payments py
+                      WHERE py.booking_id = bookings.id
+                        AND py.status IN ('pending', 'verified')
+                  )
+                  AND created_at < CURRENT_TIMESTAMP - make_interval(
+                      hours => GREATEST(1, COALESCE(
+                          NULLIF(
+                              REGEXP_REPLACE(
+                                  COALESCE((SELECT s.value FROM settings s WHERE s.tenant_id = bookings.tenant_id AND s.key = 'payment_timeout_hours' LIMIT 1), '2'),
+                                  '[^0-9]', '', 'g'
+                              ),
+                              ''
+                          )::INT,
+                          2
+                      ))
+                  )
+                """,
+                autocommit=False,
+            )
+
+        if result["expired_tenants"] > 0:
+            invalidate_tenant_cache()
+    except Exception:
+        # Jangan gagalkan request pengguna jika sweep sementara terkendala
+        pass
+    finally:
+        _sweep_lock.release()
+
+    return result

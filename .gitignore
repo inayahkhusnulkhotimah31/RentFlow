@@ -20,9 +20,11 @@ env/
 static/uploads/products/*
 static/uploads/payments/*
 static/uploads/subscriptions/*
+static/uploads/qris/*
 !static/uploads/products/.gitkeep
 !static/uploads/payments/.gitkeep
 !static/uploads/subscriptions/.gitkeep
+!static/uploads/qris/.gitkeep
 
 # Old PHP backup (contains legacy config — keep local only)
 _php_backup/

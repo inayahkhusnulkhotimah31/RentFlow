@@ -243,7 +243,8 @@ def booking_detail(booking_id: int):
         "SELECT * FROM payments WHERE booking_id = :bid ORDER BY created_at DESC LIMIT 1",
         {"bid": booking_id},
     )
-    return render_template("customer/booking_detail.html", booking=bk, items=items, payment=payment)
+    timeout_hours = max(1, int(re.sub(r"[^0-9]", "", get_tenant_setting(int(bk["tenant_id"]), "payment_timeout_hours", "2")) or "2"))
+    return render_template("customer/booking_detail.html", booking=bk, items=items, payment=payment, timeout_hours=timeout_hours)
 
 
 @customer_bp.route("/payments", methods=["GET", "POST"])

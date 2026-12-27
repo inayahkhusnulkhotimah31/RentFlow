@@ -1,10 +1,10 @@
 """Routes panel Super Admin SaaS: Overview MRR, Tenant, Billing, Paket, Pengaturan Platform."""
 
 from datetime import date, datetime, timedelta
-from flask import Blueprint, flash, redirect, render_template, request, session, url_for
+from flask import Blueprint, flash, g, redirect, render_template, request, session, url_for
 
 from db import bool_val, execute, fetch_all, fetch_one, fetch_val, transaction, upsert_setting
-from helpers import superadmin_required, verify_csrf
+from helpers import invalidate_settings_cache, invalidate_tenant_cache, save_image_upload, superadmin_required, verify_csrf
 
 superadmin_bp = Blueprint("superadmin", __name__, url_prefix="/superadmin")
 
@@ -12,17 +12,33 @@ superadmin_bp = Blueprint("superadmin", __name__, url_prefix="/superadmin")
 @superadmin_bp.route("/dashboard")
 @superadmin_required
 def dashboard():
+    kpi = fetch_one(
+        """
+        SELECT
+            (SELECT COUNT(*) FROM tenants) AS total_tenants,
+            (SELECT COUNT(*) FROM tenants WHERE status = 'active') AS active_tenants,
+            (SELECT COUNT(*) FROM tenants WHERE status = 'trial') AS trial_tenants,
+            (SELECT COUNT(*) FROM subscriptions WHERE status = 'pending') AS pending_subs,
+            (SELECT COALESCE(SUM(amount),0) FROM subscriptions WHERE status = 'active') AS total_saas_revenue,
+            (SELECT COALESCE(SUM(p.price_monthly),0) FROM tenants t JOIN plans p ON t.plan_id = p.id WHERE t.status = 'active') AS mrr,
+            (SELECT COUNT(*) FROM products WHERE is_active = :act) AS total_products,
+            (SELECT COUNT(*) FROM bookings) AS total_bookings,
+            (SELECT COUNT(*) FROM users WHERE role = 'customer') AS total_customers
+        """,
+        {"act": bool_val(True)},
+    )
     kpi = {
-        "total_tenants": int(fetch_val("SELECT COUNT(*) FROM tenants", default=0)),
-        "active_tenants": int(fetch_val("SELECT COUNT(*) FROM tenants WHERE status = 'active'", default=0)),
-        "trial_tenants": int(fetch_val("SELECT COUNT(*) FROM tenants WHERE status = 'trial'", default=0)),
-        "pending_subs": int(fetch_val("SELECT COUNT(*) FROM subscriptions WHERE status = 'pending'", default=0)),
-        "total_saas_revenue": float(fetch_val("SELECT COALESCE(SUM(amount),0) FROM subscriptions WHERE status = 'active'", default=0)),
-        "mrr": float(fetch_val("SELECT COALESCE(SUM(p.price_monthly),0) FROM tenants t JOIN plans p ON t.plan_id = p.id WHERE t.status = 'active'", default=0)),
-        "total_products": int(fetch_val("SELECT COUNT(*) FROM products WHERE is_active = :act", {"act": bool_val(True)}, 0)),
-        "total_bookings": int(fetch_val("SELECT COUNT(*) FROM bookings", default=0)),
-        "total_customers": int(fetch_val("SELECT COUNT(*) FROM users WHERE role = 'customer'", default=0)),
+        "total_tenants": int(kpi["total_tenants"] or 0),
+        "active_tenants": int(kpi["active_tenants"] or 0),
+        "trial_tenants": int(kpi["trial_tenants"] or 0),
+        "pending_subs": int(kpi["pending_subs"] or 0),
+        "total_saas_revenue": float(kpi["total_saas_revenue"] or 0),
+        "mrr": float(kpi["mrr"] or 0),
+        "total_products": int(kpi["total_products"] or 0),
+        "total_bookings": int(kpi["total_bookings"] or 0),
+        "total_customers": int(kpi["total_customers"] or 0),
     }
+    g.nav_counts = {"bookings": 0, "subscriptions": kpi["pending_subs"]}
     rev_rows = fetch_all(
         """
         SELECT SUBSTR(CAST(verified_at AS TEXT), 1, 7) AS ym, SUM(amount) AS total
@@ -80,11 +96,13 @@ def tenants():
                 st = request.form.get("status", "")
                 if st in ("trial", "active", "suspended", "expired"):
                     execute("UPDATE tenants SET status = :s, updated_at = CURRENT_TIMESTAMP WHERE id = :id", {"s": st, "id": tid})
+                    invalidate_tenant_cache(tid)
                     flash(f"Status tenant diubah ke '{st}'.", "success")
             elif action == "change_plan":
                 pid = request.form.get("plan_id", type=int) or 0
                 if pid:
                     execute("UPDATE tenants SET plan_id = :pid, updated_at = CURRENT_TIMESTAMP WHERE id = :id", {"pid": pid, "id": tid})
+                    invalidate_tenant_cache(tid)
                     flash("Paket tenant berhasil diperbarui.", "success")
             elif action == "extend_trial":
                 days = max(1, min(90, request.form.get("days", type=int) or 14))
@@ -93,6 +111,7 @@ def tenants():
                     "UPDATE tenants SET status = 'trial', trial_ends_at = :te, updated_at = CURRENT_TIMESTAMP WHERE id = :id",
                     {"te": new_end, "id": tid},
                 )
+                invalidate_tenant_cache(tid)
                 flash(f"Masa trial diperpanjang {days} hari.", "success")
         return redirect(url_for("superadmin.tenants"))
 
@@ -157,6 +176,7 @@ def subscriptions():
                         {"pid": int(sub["plan_id"]), "tid": int(sub["tenant_id"])},
                         autocommit=False,
                     )
+                    invalidate_tenant_cache(int(sub["tenant_id"]))
                     flash(f"Invoice {sub['invoice_code']} diverifikasi. Paket tenant aktif!", "success")
                 else:
                     execute(
@@ -233,16 +253,34 @@ def plans():
 def settings():
     keys = [
         "platform_name", "platform_tagline", "contact_email", "contact_phone",
-        "contact_whatsapp", "contact_address", "bank_name", "bank_account", "bank_holder", "trial_days",
+        "contact_whatsapp", "contact_address", "qris_merchant_name", "qris_nmid", "trial_days",
     ]
     if request.method == "POST":
         if not verify_csrf():
             flash("Permintaan tidak valid.", "error")
             return redirect(url_for("superadmin.settings"))
+
+        uploaded_qris = None
+        qris_file = request.files.get("qris_image")
+        if qris_file and qris_file.filename:
+            ok, res = save_image_upload(qris_file, "qris", "qris_platform")
+            if not ok:
+                flash(res, "error")
+                return redirect(url_for("superadmin.settings"))
+            uploaded_qris = res
+
+        remove_qris = request.form.get("remove_qris") == "1"
+
         with transaction():
             for k in keys:
                 upsert_setting("platform_settings", k, request.form.get(k, "").strip(), autocommit=False)
-        flash("Pengaturan platform SaaS berhasil disimpan.", "success")
+            if uploaded_qris:
+                upsert_setting("platform_settings", "qris_image", uploaded_qris, autocommit=False)
+            elif remove_qris:
+                upsert_setting("platform_settings", "qris_image", "", autocommit=False)
+
+        invalidate_settings_cache()
+        flash("Pengaturan platform & QRIS berhasil disimpan.", "success")
         return redirect(url_for("superadmin.settings"))
 
     rows = {r["key"]: r["value"] for r in fetch_all("SELECT key, value FROM platform_settings")}

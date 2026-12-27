@@ -8,15 +8,17 @@ from helpers import get_platform_setting, parse_json_dict, parse_json_list
 
 public_bp = Blueprint("public", __name__)
 
+_ACTIVE_TENANT_SQL = "(t.status = 'active' OR (t.status = 'trial' AND (t.trial_ends_at IS NULL OR t.trial_ends_at >= CURRENT_TIMESTAMP)))"
+
 
 @public_bp.route("/")
 def index():
     categories = fetch_all(
-        """
+        f"""
         SELECT MIN(c.id) AS id, MIN(c.name) AS name, c.slug, MIN(c.icon) AS icon,
                COUNT(p.id) AS product_count
         FROM categories c
-        JOIN tenants t ON c.tenant_id = t.id AND t.status IN ('active','trial')
+        JOIN tenants t ON c.tenant_id = t.id AND {_ACTIVE_TENANT_SQL}
         LEFT JOIN products p ON p.category_id = c.id AND p.is_active = :act
         WHERE c.is_active = :act2
         GROUP BY c.slug
@@ -26,34 +28,44 @@ def index():
         {"act": bool_val(True), "act2": bool_val(True)},
     )
     partner_stores = fetch_all(
-        """
+        f"""
         SELECT t.*, pl.name AS plan_name,
                (SELECT COUNT(*) FROM products pr WHERE pr.tenant_id = t.id AND pr.is_active = :act) AS product_count
         FROM tenants t
         JOIN plans pl ON t.plan_id = pl.id
-        WHERE t.status IN ('active','trial')
+        WHERE {_ACTIVE_TENANT_SQL}
         ORDER BY product_count DESC
         LIMIT 3
         """,
         {"act": bool_val(True)},
     )
     featured = fetch_all(
-        """
+        f"""
         SELECT p.*, c.name AS category_name, c.slug AS category_slug,
                t.name AS tenant_name, t.slug AS tenant_slug
         FROM products p
         JOIN categories c ON p.category_id = c.id
         JOIN tenants t ON p.tenant_id = t.id
-        WHERE p.is_active = :act AND p.featured = :feat AND t.status IN ('active','trial')
+        WHERE p.is_active = :act AND p.featured = :feat AND {_ACTIVE_TENANT_SQL}
         LIMIT 6
         """,
         {"act": bool_val(True), "feat": bool_val(True)},
     )
+    stats_raw = fetch_one(
+        f"""
+        SELECT
+            (SELECT COUNT(*) FROM tenants t WHERE {_ACTIVE_TENANT_SQL}) AS total_tenants,
+            (SELECT COUNT(*) FROM products p JOIN tenants t ON p.tenant_id = t.id WHERE p.is_active = :act AND {_ACTIVE_TENANT_SQL}) AS total_products,
+            (SELECT COUNT(*) FROM users WHERE role = 'customer') AS total_customers,
+            (SELECT COUNT(*) FROM bookings WHERE status NOT IN ('cancelled','rejected')) AS total_bookings
+        """,
+        {"act": bool_val(True)},
+    )
     stats = {
-        "total_tenants": int(fetch_val("SELECT COUNT(*) FROM tenants WHERE status IN ('active','trial')", default=0)),
-        "total_products": int(fetch_val("SELECT COUNT(*) FROM products WHERE is_active = :act", {"act": bool_val(True)}, 0)),
-        "total_customers": int(fetch_val("SELECT COUNT(*) FROM users WHERE role = 'customer'", default=0)),
-        "total_bookings": int(fetch_val("SELECT COUNT(*) FROM bookings WHERE status NOT IN ('cancelled','rejected')", default=0)),
+        "total_tenants": int(stats_raw["total_tenants"] or 0),
+        "total_products": int(stats_raw["total_products"] or 0),
+        "total_customers": int(stats_raw["total_customers"] or 0),
+        "total_bookings": int(stats_raw["total_bookings"] or 0),
     }
     return render_template(
         "public/index.html",
@@ -68,7 +80,7 @@ def index():
 def stores():
     search = request.args.get("search", "").strip()
     btype = request.args.get("type", "").strip()
-    where = ["t.status IN ('active','trial')"]
+    where = [_ACTIVE_TENANT_SQL]
     params = {"act": bool_val(True)}
     if search:
         where.append("(LOWER(t.name) LIKE :s1 OR LOWER(t.city) LIKE :s2)")
@@ -112,11 +124,11 @@ def catalog():
     active_store = None
     if store_slug:
         active_store = fetch_one(
-            "SELECT * FROM tenants WHERE slug = :s AND status IN ('active','trial') LIMIT 1",
+            f"SELECT * FROM tenants t WHERE t.slug = :s AND {_ACTIVE_TENANT_SQL} LIMIT 1",
             {"s": store_slug},
         )
 
-    where = ["p.is_active = :act", "t.status IN ('active','trial')"]
+    where = ["p.is_active = :act", _ACTIVE_TENANT_SQL]
     params = {"act": bool_val(True)}
     if active_store:
         where.append("p.tenant_id = :tid")
@@ -204,13 +216,13 @@ def catalog():
 @public_bp.route("/catalog/<int:product_id>")
 def product_detail(product_id: int):
     product = fetch_one(
-        """
+        f"""
         SELECT p.*, c.name AS category_name, c.slug AS category_slug,
                t.name AS tenant_name, t.slug AS tenant_slug, t.city AS tenant_city
         FROM products p
         JOIN categories c ON p.category_id = c.id
         JOIN tenants t ON p.tenant_id = t.id
-        WHERE p.id = :id AND p.is_active = :act AND t.status IN ('active','trial')
+        WHERE p.id = :id AND p.is_active = :act AND {_ACTIVE_TENANT_SQL}
         LIMIT 1
         """,
         {"id": product_id, "act": bool_val(True)},

@@ -7,7 +7,7 @@ import secrets
 from datetime import date, datetime, timedelta
 from math import ceil
 
-from flask import Blueprint, Response, flash, redirect, render_template, request, session, url_for
+from flask import Blueprint, Response, flash, g, redirect, render_template, request, session, url_for
 from werkzeug.security import generate_password_hash
 
 from db import bool_val, execute, fetch_all, fetch_one, fetch_val, insert_returning_id, transaction, upsert_setting
@@ -25,6 +25,7 @@ from helpers import (
     get_tenant,
     get_tenant_setting,
     get_tenant_usage,
+    invalidate_tenant_cache,
     make_slug,
     owner_required,
     save_image_upload,
@@ -42,28 +43,37 @@ def dashboard():
     usage = get_tenant_usage(tid)
     ym = date.today().strftime("%Y-%m")
 
-    total_stock = int(fetch_val("SELECT COALESCE(SUM(stock),0) FROM products WHERE tenant_id = :tid AND is_active = :act", {"tid": tid, "act": bool_val(True)}, 0))
-    maint_stock = int(fetch_val("SELECT COALESCE(SUM(maintenance_stock),0) FROM products WHERE tenant_id = :tid AND is_active = :act", {"tid": tid, "act": bool_val(True)}, 0))
+    kpi_raw = fetch_one(
+        """
+        SELECT
+            (SELECT COUNT(*) FROM products WHERE tenant_id = :tid AND is_active = :act) AS total_products,
+            (SELECT COALESCE(SUM(stock),0) FROM products WHERE tenant_id = :tid AND is_active = :act) AS total_stock,
+            (SELECT COALESCE(SUM(maintenance_stock),0) FROM products WHERE tenant_id = :tid AND is_active = :act) AS maintenance_stock,
+            (SELECT COUNT(*) FROM bookings WHERE tenant_id = :tid AND status = 'pending') AS pending_bookings,
+            (SELECT COUNT(*) FROM bookings WHERE tenant_id = :tid AND status IN ('confirmed','active')) AS active_rentals,
+            (SELECT COUNT(*) FROM bookings WHERE tenant_id = :tid AND status = 'completed') AS completed,
+            (SELECT COUNT(DISTINCT user_id) FROM bookings WHERE tenant_id = :tid) AS total_customers,
+            (SELECT COALESCE(SUM(amount),0) FROM payments WHERE tenant_id = :tid AND status = 'verified') AS total_revenue,
+            (SELECT COALESCE(SUM(amount),0) FROM payments WHERE tenant_id = :tid AND status = 'verified' AND SUBSTR(CAST(verified_at AS TEXT), 1, 7) = :ym) AS month_revenue
+        """,
+        {"tid": tid, "act": bool_val(True), "ym": ym},
+    )
+    total_stock = int(kpi_raw["total_stock"] or 0)
+    maint_stock = int(kpi_raw["maintenance_stock"] or 0)
     ready_stock = max(0, total_stock - maint_stock)
-
     kpi = {
-        "total_products": int(fetch_val("SELECT COUNT(*) FROM products WHERE tenant_id = :tid AND is_active = :act", {"tid": tid, "act": bool_val(True)}, 0)),
+        "total_products": int(kpi_raw["total_products"] or 0),
         "total_stock": total_stock,
         "ready_stock": ready_stock,
         "maintenance_stock": maint_stock,
-        "pending_bookings": int(fetch_val("SELECT COUNT(*) FROM bookings WHERE tenant_id = :tid AND status = 'pending'", {"tid": tid}, 0)),
-        "active_rentals": int(fetch_val("SELECT COUNT(*) FROM bookings WHERE tenant_id = :tid AND status IN ('confirmed','active')", {"tid": tid}, 0)),
-        "completed": int(fetch_val("SELECT COUNT(*) FROM bookings WHERE tenant_id = :tid AND status = 'completed'", {"tid": tid}, 0)),
-        "total_customers": int(fetch_val("SELECT COUNT(DISTINCT user_id) FROM bookings WHERE tenant_id = :tid", {"tid": tid}, 0)),
-        "total_revenue": float(fetch_val("SELECT COALESCE(SUM(amount),0) FROM payments WHERE tenant_id = :tid AND status = 'verified'", {"tid": tid}, 0)),
-        "month_revenue": float(
-            fetch_val(
-                "SELECT COALESCE(SUM(amount),0) FROM payments WHERE tenant_id = :tid AND status = 'verified' AND SUBSTR(CAST(verified_at AS TEXT), 1, 7) = :ym",
-                {"tid": tid, "ym": ym},
-                0,
-            )
-        ),
+        "pending_bookings": int(kpi_raw["pending_bookings"] or 0),
+        "active_rentals": int(kpi_raw["active_rentals"] or 0),
+        "completed": int(kpi_raw["completed"] or 0),
+        "total_customers": int(kpi_raw["total_customers"] or 0),
+        "total_revenue": float(kpi_raw["total_revenue"] or 0),
+        "month_revenue": float(kpi_raw["month_revenue"] or 0),
     }
+    g.nav_counts = {"bookings": kpi["pending_bookings"], "subscriptions": 0}
 
     # Pemeriksaan Jadwal Otomatis hari ini (sesuai slide 1!)
     today_iso = date.today().isoformat()
@@ -1243,7 +1253,6 @@ def subscription():
 
         plan_id = request.form.get("plan_id", type=int) or 0
         cycle = "yearly" if request.form.get("billing_cycle") == "yearly" else "monthly"
-        method = request.form.get("method", "Transfer Bank").strip()
 
         plan = fetch_one("SELECT * FROM plans WHERE id = :id AND is_active = :act LIMIT 1", {"id": plan_id, "act": bool_val(True)})
         if not plan:
@@ -1251,8 +1260,13 @@ def subscription():
             return redirect(url_for("admin.subscription"))
 
         amount = float(plan["price_yearly"] if cycle == "yearly" else plan["price_monthly"])
+        method = "QRIS" if amount > 0 else "Paket Gratis"
         proof = None
         if amount > 0:
+            qris_image = get_platform_setting("qris_image", "")
+            if not qris_image:
+                flash("QRIS pembayaran belum dikonfigurasi oleh Admin Platform. Silakan hubungi dukungan RentFlow.", "error")
+                return redirect(url_for("admin.subscription"))
             ok, res = save_image_upload(request.files.get("proof_image"), "subscriptions", f"sub_{tid}")
             if not ok:
                 flash(res, "error")
@@ -1274,7 +1288,7 @@ def subscription():
                     "tid": tid, "pid": plan_id, "inv": inv_code, "cyc": cycle,
                     "amt": amount, "meth": method, "proof": proof, "st": st,
                     "sd": sd, "ed": ed,
-                    "notes": "Menunggu verifikasi Super Admin" if st == "pending" else "Berhasil beralih ke paket gratis",
+                    "notes": "Pembayaran QRIS menunggu verifikasi Super Admin" if st == "pending" else "Berhasil beralih ke paket gratis",
                 },
                 autocommit=False,
             )
@@ -1282,7 +1296,7 @@ def subscription():
                 execute("UPDATE tenants SET plan_id = :pid, status = 'active', updated_at = CURRENT_TIMESTAMP WHERE id = :tid", {"pid": plan_id, "tid": tid}, autocommit=False)
                 flash(f"Berhasil beralih ke paket {plan['name']}.", "success")
             else:
-                flash(f"Permintaan upgrade ({inv_code}) terkirim! Menunggu verifikasi Super Admin.", "success")
+                flash(f"Bukti pembayaran QRIS ({inv_code}) terkirim! Menunggu verifikasi Super Admin.", "success")
         return redirect(url_for("admin.subscription"))
 
     tenant = get_tenant(tid)
@@ -1296,12 +1310,12 @@ def subscription():
         """,
         {"tid": tid},
     )
-    platform_bank = {
-        "name": get_platform_setting("bank_name", "Bank BCA"),
-        "account": get_platform_setting("bank_account", "-"),
-        "holder": get_platform_setting("bank_holder", "PT RentFlow SaaS Indonesia"),
+    platform_qris = {
+        "merchant_name": get_platform_setting("qris_merchant_name", get_platform_setting("bank_holder", "RentFlow SaaS Indonesia")),
+        "nmid": get_platform_setting("qris_nmid", ""),
+        "image": get_platform_setting("qris_image", ""),
     }
-    return render_template("admin/subscription.html", tenant=tenant, usage=usage, plans=plans, history=history, platform_bank=platform_bank)
+    return render_template("admin/subscription.html", tenant=tenant, usage=usage, plans=plans, history=history, platform_qris=platform_qris)
 
 
 @admin_bp.route("/settings", methods=["GET", "POST"])
@@ -1310,7 +1324,8 @@ def settings():
     tid = current_tenant_id()
     keys = [
         "site_name", "site_tagline", "contact_email", "contact_phone", "contact_whatsapp",
-        "contact_address", "deposit_percent", "late_fee_per_day", "bank_name", "bank_account", "bank_holder",
+        "contact_address", "deposit_percent", "late_fee_per_day", "payment_timeout_hours",
+        "bank_name", "bank_account", "bank_holder",
     ]
     if request.method == "POST":
         if not verify_csrf():
@@ -1333,6 +1348,7 @@ def settings():
                     autocommit=False,
                 )
                 session["tenant_name"] = site_name
+        invalidate_tenant_cache(tid)
         flash("Pengaturan toko berhasil disimpan.", "success")
         return redirect(url_for("admin.settings"))
 

@@ -29,26 +29,110 @@
       <div class="row g-4">
         <div class="col-lg-5">
           <div class="rf-card p-4">
-            <h5 class="fw-bold mb-3">Upgrade / Perpanjang Paket</h5>
-            <div class="p-3 rounded mb-3" style="background:rgba(37,99,235,.06);font-size:.82rem;"><strong>Rekening Resmi RentFlow SaaS:</strong><br>{{ platform_bank.name }} · <strong>{{ platform_bank.account }}</strong> a.n. {{ platform_bank.holder }}</div>
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <h5 class="fw-bold mb-0">Upgrade / Perpanjang Paket</h5>
+              <span class="badge bg-success-subtle text-success border border-success-subtle"><i class="bi bi-qr-code me-1"></i>QRIS</span>
+            </div>
+
             <form method="POST" enctype="multipart/form-data">
               <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-              <div class="mb-3"><label class="rf-label">Paket</label><select name="plan_id" class="rf-input">{% for pl in plans %}<option value="{{ pl.id }}" {{ 'selected' if pl.id == tenant.plan_id }}>{{ pl.name }} — {{ (pl.price_monthly|rp ~ '/bln') if pl.price_monthly > 0 else 'Gratis' }}</option>{% endfor %}</select></div>
-              <div class="mb-3"><label class="rf-label">Siklus</label><select name="billing_cycle" class="rf-input"><option value="monthly">Bulanan (30 hari)</option><option value="yearly">Tahunan (365 hari)</option></select></div>
-              <div class="mb-3"><label class="rf-label">Metode</label><input type="text" name="method" class="rf-input" value="Transfer {{ platform_bank.name }}"></div>
-              <div class="mb-3"><label class="rf-label">Bukti Transfer (paket berbayar)</label><input type="file" name="proof_image" class="form-control" accept="image/*"></div>
-              <button class="btn-rf-primary w-100">Kirim Permintaan</button>
+              <div class="mb-3">
+                <label class="rf-label">Pilih Paket</label>
+                <select name="plan_id" id="planSelect" class="rf-input">
+                  {% for pl in plans %}
+                  <option value="{{ pl.id }}" data-monthly="{{ pl.price_monthly|int }}" data-yearly="{{ pl.price_yearly|int }}" {{ 'selected' if pl.id == tenant.plan_id }}>
+                    {{ pl.name }} — {{ (pl.price_monthly|rp ~ '/bln') if pl.price_monthly > 0 else 'Gratis' }}
+                  </option>
+                  {% endfor %}
+                </select>
+              </div>
+              <div class="mb-3">
+                <label class="rf-label">Siklus Penagihan</label>
+                <select name="billing_cycle" id="cycleSelect" class="rf-input">
+                  <option value="monthly">Bulanan (30 hari)</option>
+                  <option value="yearly">Tahunan (365 hari)</option>
+                </select>
+              </div>
+
+              <div class="p-3 rounded mb-3 text-center" style="background:rgba(27,122,94,.06);border:1px solid rgba(27,122,94,.18);" id="qrisBox">
+                <div style="font-size:.78rem;color:var(--gray-500);">Total Pembayaran QRIS</div>
+                <div id="qrisAmount" style="font-size:1.5rem;font-weight:800;color:var(--navy);margin-bottom:.5rem;">Rp 0</div>
+                <div id="qrisPaidSection">
+                  <div class="mb-2" style="font-size:.82rem;">
+                    <strong>{{ platform_qris.merchant_name }}</strong>
+                    {% if platform_qris.nmid %}<div style="font-size:.72rem;color:var(--gray-500);">NMID: {{ platform_qris.nmid }}</div>{% endif %}
+                  </div>
+                  {% if platform_qris.image %}
+                  <a href="{{ url_for('static', filename='uploads/qris/' ~ platform_qris.image) }}" target="_blank" title="Klik untuk memperbesar QRIS">
+                    <img src="{{ url_for('static', filename='uploads/qris/' ~ platform_qris.image) }}" alt="QRIS RentFlow" style="max-width:220px;width:100%;border-radius:10px;border:1px solid var(--gray-200);background:#fff;padding:6px;">
+                  </a>
+                  <div style="font-size:.74rem;color:var(--gray-500);margin-top:.45rem;">Scan menggunakan BCA, BRI, Mandiri, BNI, GoPay, OVO, DANA, ShopeePay, dll.</div>
+                  {% else %}
+                  <div class="alert alert-warning py-2 px-3 mb-0 mt-2" style="font-size:.8rem;">
+                    <i class="bi bi-exclamation-triangle me-1"></i> Kode QRIS belum di-upload oleh Admin Platform.
+                  </div>
+                  {% endif %}
+                </div>
+                <div id="qrisFreeNote" class="d-none" style="font-size:.82rem;color:var(--success);"><i class="bi bi-check-circle me-1"></i>Paket gratis — tidak perlu pembayaran.</div>
+              </div>
+
+              <div class="mb-3" id="proofGroup">
+                <label class="rf-label">Bukti Pembayaran QRIS (JPG/PNG/WEBP, max 5 MB)</label>
+                <input type="file" name="proof_image" id="proofInput" class="form-control" accept="image/jpeg,image/png,image/webp">
+              </div>
+
+              <button class="btn-rf-primary w-100" id="submitSubBtn"><i class="bi bi-qr-code-scan me-1"></i> Kirim Bukti Pembayaran QRIS</button>
             </form>
           </div>
         </div>
         <div class="col-lg-7">
           <div class="rf-card"><div class="rf-card-header"><span class="rf-card-title">Riwayat Invoice</span></div><table class="rf-table">
             <thead><tr><th>Invoice</th><th>Paket</th><th>Nominal</th><th>Periode</th><th>Status</th></tr></thead>
-            <tbody>{% for h in history %}<tr><td><code>{{ h.invoice_code }}</code></td><td>{{ h.plan_name }} ({{ h.billing_cycle }})</td><td style="font-weight:700;">{{ h.amount|rp }}</td><td style="font-size:.78rem;">{{ (h.start_date|date_id ~ ' → ' ~ h.end_date|date_id) if h.start_date else '-' }}</td><td><span class="status-badge status-{{ h.status }}">{{ h.status|capitalize }}</span></td></tr>{% endfor %}</tbody>
+            <tbody>
+              {% if not history %}<tr><td colspan="5" class="text-center py-4" style="color:var(--gray-400);">Belum ada riwayat invoice.</td></tr>{% endif %}
+              {% for h in history %}
+              <tr>
+                <td><code>{{ h.invoice_code }}</code><div style="font-size:.7rem;color:var(--gray-400);">{{ h.method or 'QRIS' }}</div></td>
+                <td>{{ h.plan_name }} ({{ h.billing_cycle }})</td>
+                <td style="font-weight:700;">{{ h.amount|rp }}</td>
+                <td style="font-size:.78rem;">{{ (h.start_date|date_id ~ ' → ' ~ h.end_date|date_id) if h.start_date else '-' }}</td>
+                <td><span class="status-badge status-{{ h.status }}">{{ h.status|capitalize }}</span></td>
+              </tr>
+              {% endfor %}
+            </tbody>
           </table></div>
         </div>
       </div>
     </div>
   </div>
 </div>
+{% endblock %}
+{% block extra_scripts %}
+<script>
+const pSel = document.getElementById('planSelect');
+const cSel = document.getElementById('cycleSelect');
+const qAmt = document.getElementById('qrisAmount');
+const qPaid = document.getElementById('qrisPaidSection');
+const qFree = document.getElementById('qrisFreeNote');
+const pGrp = document.getElementById('proofGroup');
+const pInp = document.getElementById('proofInput');
+const sBtn = document.getElementById('submitSubBtn');
+function updateQris(){
+  const opt = pSel?.options[pSel.selectedIndex];
+  if(!opt) return;
+  const amt = parseInt(cSel.value === 'yearly' ? opt.dataset.yearly : opt.dataset.monthly, 10) || 0;
+  qAmt.textContent = amt > 0 ? 'Rp ' + amt.toLocaleString('id-ID') : 'Gratis';
+  const isPaid = amt > 0;
+  qPaid.classList.toggle('d-none', !isPaid);
+  qFree.classList.toggle('d-none', isPaid);
+  pGrp.classList.toggle('d-none', !isPaid);
+  pInp.required = isPaid;
+  sBtn.innerHTML = isPaid
+    ? '<i class="bi bi-qr-code-scan me-1"></i> Kirim Bukti Pembayaran QRIS'
+    : '<i class="bi bi-check-lg me-1"></i> Aktifkan Paket Gratis';
+}
+pSel?.addEventListener('change', updateQris);
+cSel?.addEventListener('change', updateQris);
+updateQris();
+</script>
 {% endblock %}
