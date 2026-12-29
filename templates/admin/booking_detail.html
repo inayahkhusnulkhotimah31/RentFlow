@@ -11,6 +11,7 @@
       </div>
     </header>
     <div class="admin-content">
+      {% from 'partials/admin_subtabs.html' import render_subtabs, booking_tabs %}{{ render_subtabs(booking_tabs) }}
       <div class="row g-4">
         <div class="col-lg-8">
           <div class="rf-card mb-4">

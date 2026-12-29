@@ -41,7 +41,8 @@
             </div>
             <div class="col-md-7">
               <label class="rf-label">Upload Gambar Kode QRIS (JPG/PNG/WEBP, max 4 MB)</label>
-              <input type="file" name="qris_image" class="form-control" accept="image/jpeg,image/png,image/webp">
+              <input type="file" name="qris_image" class="form-control" accept="image/jpeg,image/png,image/webp" data-preview="qrisLivePreview">
+              <img id="qrisLivePreview" alt="Preview QRIS baru" class="d-none mt-2 rounded border" style="max-width:170px;max-height:170px;object-fit:contain;background:#fff;padding:4px;">
               <div style="font-size:.76rem;color:var(--gray-500);margin-top:.35rem;">Gambar ini akan ditampilkan kepada pemilik toko saat upgrade atau perpanjang paket di halaman Langganan.</div>
               {% if cfg.get('qris_image') %}
               <label class="d-flex align-items-center gap-2 mt-2" style="font-size:.82rem;color:var(--danger);cursor:pointer;">

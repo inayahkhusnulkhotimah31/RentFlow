@@ -11,6 +11,7 @@
       </div>
     </header>
     <div class="admin-content">
+      {% from 'partials/admin_subtabs.html' import render_subtabs, booking_tabs %}{{ render_subtabs(booking_tabs) }}
       <h5 class="fw-bold mb-3">Penyewaan Aktif ({{ active_rentals|length }})</h5>
       {% if not active_rentals %}
       <div class="rf-card p-4 text-center mb-4" style="color:var(--gray-400);">Tidak ada penyewaan aktif.</div>

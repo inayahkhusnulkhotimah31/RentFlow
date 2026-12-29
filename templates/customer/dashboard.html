@@ -14,10 +14,10 @@
     <div class="customer-content">
       <div class="row g-3 mb-4">
         {% for icon, bg, color, label, val in [
-          ('bi-calendar-check','rgba(37,99,235,.1)','var(--blue)','Booking Aktif',summary.active_bookings),
-          ('bi-check-circle','rgba(16,185,129,.1)','var(--success)','Selesai',summary.completed),
-          ('bi-x-circle','rgba(239,68,68,.1)','var(--danger)','Dibatalkan',summary.cancelled),
-          ('bi-receipt','rgba(245,158,11,.1)','var(--amber)','Total Booking',summary.total)
+          ('bi-calendar-check','#E0F7F4','var(--teal)','Booking Aktif',summary.active_bookings),
+          ('bi-check-circle','#D7F3F6','var(--teal-dark)','Selesai',summary.completed),
+          ('bi-x-circle','#FEECEB','#C43E35','Dibatalkan',summary.cancelled),
+          ('bi-receipt','#FFF8D9','#8A6500','Total Booking',summary.total)
         ] %}
         <div class="col-12 col-sm-6 col-xl-3">
           <div class="stat-widget">
@@ -31,7 +31,7 @@
         <div class="rf-card-header"><span class="rf-card-title"><i class="bi bi-calendar-check me-2"></i>Booking Terbaru</span><a href="{{ url_for('customer.bookings') }}" class="text-blue" style="font-size:.8rem;">Lihat Semua</a></div>
         <div style="overflow-x:auto;">
           {% if not recent_bookings %}
-          <div class="text-center py-5"><p class="mb-0" style="color:var(--gray-400);">Belum ada booking. <a href="{{ url_for('public.catalog') }}">Mulai booking sekarang</a></p></div>
+          <div class="text-center py-5"><i class="bi bi-camera d-block mb-2" style="font-size:2.2rem;color:var(--gray-300);"></i><p class="mb-3" style="color:var(--gray-500);font-size:.9rem;">Belum ada booking. Yuk pilih kamera atau sound system untuk disewa!</p><a href="{{ url_for('public.catalog') }}" class="btn-rf-primary" style="padding:.55rem 1.3rem;font-size:.85rem;border-radius:999px;"><i class="bi bi-search"></i> Jelajahi Katalog</a></div>
           {% else %}
           <table class="rf-table">
             <thead><tr><th>Kode</th><th>Tanggal</th><th>Durasi</th><th>Total</th><th>Status</th><th>Bayar</th><th></th></tr></thead>

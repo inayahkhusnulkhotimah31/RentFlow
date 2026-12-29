@@ -11,6 +11,7 @@
       </div>
     </header>
     <div class="admin-content">
+      {% from 'partials/admin_subtabs.html' import render_subtabs, settings_tabs %}{{ render_subtabs(settings_tabs) }}
       {% if errors %}<div class="alert alert-danger">{% for e in errors %}{{ e }}<br>{% endfor %}</div>{% endif %}
       <div class="row g-4">
         <div class="col-lg-4">

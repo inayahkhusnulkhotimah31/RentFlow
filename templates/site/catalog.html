@@ -85,6 +85,17 @@
       </div>
 
       <div class="col-lg-9">
+        {% if search or category_slug or store_slug or min_price or max_price or available == '1' or (sort and sort != 'featured') %}
+        <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+          <span style="font-size:.78rem;color:var(--gray-500);font-weight:600;">Filter aktif:</span>
+          {% if search %}<a href="{{ url_for('public.catalog', category=category_slug, store=store_slug, min_price=min_price or None, max_price=max_price or None, available=available or None, sort=sort) }}" class="badge rounded-pill text-decoration-none px-3 py-2" style="background:#E0F7F4;color:#177E7A;">Cari: “{{ search }}” <i class="bi bi-x ms-1"></i></a>{% endif %}
+          {% if category_slug %}<a href="{{ url_for('public.catalog', search=search or None, store=store_slug, min_price=min_price or None, max_price=max_price or None, available=available or None, sort=sort) }}" class="badge rounded-pill text-decoration-none px-3 py-2" style="background:#E0F7F4;color:#177E7A;">Kategori: {{ category_slug }} <i class="bi bi-x ms-1"></i></a>{% endif %}
+          {% if store_slug %}<a href="{{ url_for('public.catalog', search=search or None, category=category_slug or None, min_price=min_price or None, max_price=max_price or None, available=available or None, sort=sort) }}" class="badge rounded-pill text-decoration-none px-3 py-2" style="background:#E0F7F4;color:#177E7A;">Toko: {{ active_store.name if active_store else store_slug }} <i class="bi bi-x ms-1"></i></a>{% endif %}
+          {% if min_price or max_price %}<a href="{{ url_for('public.catalog', search=search or None, category=category_slug or None, store=store_slug or None, available=available or None, sort=sort) }}" class="badge rounded-pill text-decoration-none px-3 py-2" style="background:#FFF8D9;color:#8A6500;">Harga: {{ min_price|rp if min_price else 'Rp 0' }} – {{ max_price|rp if max_price else '∞' }} <i class="bi bi-x ms-1"></i></a>{% endif %}
+          {% if available == '1' %}<a href="{{ url_for('public.catalog', search=search or None, category=category_slug or None, store=store_slug or None, min_price=min_price or None, max_price=max_price or None, sort=sort) }}" class="badge rounded-pill text-decoration-none px-3 py-2" style="background:#E0F7F4;color:#177E7A;">Tersedia sekarang <i class="bi bi-x ms-1"></i></a>{% endif %}
+          <a href="{{ url_for('public.catalog') }}" style="font-size:.78rem;color:#C43E35;font-weight:600;margin-left:.25rem;">Reset semua</a>
+        </div>
+        {% endif %}
         {% if not products %}
         <div class="rf-card p-5 text-center">
           <i class="bi bi-search" style="font-size:3rem;color:var(--gray-300);"></i>

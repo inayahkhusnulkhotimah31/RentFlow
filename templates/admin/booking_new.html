@@ -11,6 +11,7 @@
       </div>
     </header>
     <div class="admin-content" style="max-width:860px;">
+      {% from 'partials/admin_subtabs.html' import render_subtabs, booking_tabs %}{{ render_subtabs(booking_tabs) }}
       {% if errors %}<div class="alert alert-danger">{% for e in errors %}{{ e }}<br>{% endfor %}</div>{% endif %}
       <form method="POST" class="rf-card p-4">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
@@ -31,27 +32,27 @@
         <div class="row g-3 mb-4">
           <div class="col-md-6">
             <label class="rf-label">Unit Barang *</label>
-            <select name="product_id" class="rf-input" required style="padding:.68rem .9rem;">
+            <select name="product_id" id="admProd" class="rf-input" required style="padding:.68rem .9rem;">
               {% for p in products %}
               {% set ready = (p.stock - (p.maintenance_stock or 0)) %}
-              <option value="{{ p.id }}" {{ 'selected' if p.id == pre_product_id }}>[{{ p.code }}] {{ p.name }} — Siap: {{ ready }} (24j: {{ p.price_per_day|rp }})</option>
+              <option value="{{ p.id }}" data-p24="{{ (p.price_per_day or 0)|float }}" data-p12="{{ (p.price_12h or 0)|float }}" data-p6="{{ (p.price_6h or 0)|float }}" {{ 'selected' if p.id == pre_product_id }}>[{{ p.code }}] {{ p.name }} — Siap: {{ ready }} (24j: {{ p.price_per_day|rp }})</option>
               {% endfor %}
             </select>
           </div>
           <div class="col-12 col-sm-6 col-md-3"><label class="rf-label">Durasi Sewa</label>
-            <select name="duration_type" class="rf-input" style="padding:.68rem .9rem;">
+            <select name="duration_type" id="admDur" class="rf-input" style="padding:.68rem .9rem;">
               {% for k, v in duration_labels.items() %}<option value="{{ k }}" {{ 'selected' if pre_duration == k }}>{{ v }}</option>{% endfor %}
             </select>
           </div>
-          <div class="col-12 col-sm-6 col-md-3"><label class="rf-label">Jumlah Unit</label><input type="number" name="quantity" class="rf-input" min="1" value="1"></div>
-          <div class="col-12 col-sm-4"><label class="rf-label">Tanggal Mulai</label><input type="date" name="start_date" class="rf-input" required value="{{ pre_start_date }}"></div>
+          <div class="col-12 col-sm-6 col-md-3"><label class="rf-label">Jumlah Unit</label><input type="number" name="quantity" id="admQty" class="rf-input" min="1" value="1"></div>
+          <div class="col-12 col-sm-4"><label class="rf-label">Tanggal Mulai</label><input type="date" name="start_date" id="admStart" class="rf-input" required value="{{ pre_start_date }}"></div>
           <div class="col-12 col-sm-4"><label class="rf-label">Jam Mulai</label><input type="time" name="start_time" class="rf-input" required value="{{ pre_start_time }}"></div>
-          <div class="col-12 col-sm-4"><label class="rf-label">Tgl Selesai (jika Harian)</label><input type="date" name="end_date" class="rf-input" value="{{ pre_start_date }}"></div>
+          <div class="col-12 col-sm-4"><label class="rf-label">Tgl Selesai (jika Harian)</label><input type="date" name="end_date" id="admEnd" class="rf-input" value="{{ pre_start_date }}"></div>
         </div>
 
         <h6 class="fw-bold mb-3">3. Pengantaran (Ongkir) &amp; Pembayaran</h6>
         <div class="row g-3 mb-4">
-          <div class="col-md-4"><label class="rf-label">Biaya Pengantaran / Ongkir (Rp)</label><input type="number" name="delivery_fee" class="rf-input" min="0" value="{{ default_delivery|int }}"></div>
+          <div class="col-md-4"><label class="rf-label">Biaya Pengantaran / Ongkir (Rp)</label><input type="number" name="delivery_fee" id="admDel" class="rf-input" min="0" value="{{ default_delivery|int }}"></div>
           <div class="col-md-8"><label class="rf-label">Alamat Antar (opsional)</label><input type="text" name="delivery_address" class="rf-input" placeholder="Kosongkan jika ambil sendiri di toko"></div>
           <div class="col-md-6"><label class="rf-label">Catatan</label><input type="text" name="notes" class="rf-input" placeholder="Mis. Transaksi via WhatsApp"></div>
           <div class="col-md-6">
@@ -64,9 +65,65 @@
             <label class="d-flex gap-2 align-items-center"><input type="checkbox" name="mark_paid" value="1" checked> <strong>Tandai Lunas &amp; Langsung Kunci Jadwal (Confirmed)</strong></label>
           </div>
         </div>
-        <button type="submit" class="btn-rf-primary w-100" style="padding:.85rem;"><i class="bi bi-lock-fill"></i> Simpan Penyewaan &amp; Kunci Jadwal</button>
+        <div class="p-3 rounded-3 mb-3" style="background:var(--gray-50);border:1px solid var(--gray-200);">
+          <div class="d-flex justify-content-between mb-1" style="font-size:.86rem;"><span style="color:var(--gray-500);">Subtotal Sewa (<span id="admEstDur">24 Jam</span> × <span id="admEstQty">1 unit</span>)</span><strong id="admEstSub">Rp 0</strong></div>
+          <div class="d-flex justify-content-between mb-2" style="font-size:.86rem;"><span style="color:var(--gray-500);">Biaya Antar (Ongkir)</span><strong id="admEstDel">Rp 0</strong></div>
+          <div class="booking-total d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <span class="total-label mb-0">Estimasi Total Tagihan</span>
+            <span class="total-amount" id="admEstTot" style="font-size:1.45rem;">Rp 0</span>
+          </div>
+        </div>
+        <button type="submit" class="btn-rf-primary w-100 justify-content-center" style="padding:.85rem;border-radius:999px;"><i class="bi bi-lock-fill"></i> Simpan Penyewaan &amp; Kunci Jadwal</button>
       </form>
     </div>
   </div>
 </div>
+{% endblock %}
+{% block extra_scripts %}
+<script>
+(function(){
+  const pEl = document.getElementById('admProd');
+  const dEl = document.getElementById('admDur');
+  const qEl = document.getElementById('admQty');
+  const sEl = document.getElementById('admStart');
+  const eEl = document.getElementById('admEnd');
+  const delEl = document.getElementById('admDel');
+  const rp = n => 'Rp ' + Math.round(n || 0).toLocaleString('id-ID');
+
+  function calc(){
+    const opt = pEl?.options[pEl.selectedIndex];
+    if (!opt) return;
+    const p24 = parseFloat(opt.dataset.p24 || '0');
+    const p12 = parseFloat(opt.dataset.p12 || '0');
+    const p6  = parseFloat(opt.dataset.p6 || '0');
+    const dt  = dEl.value;
+    const qty = Math.max(1, parseInt(qEl.value || '1', 10));
+    let days = 1;
+    if (dt === 'daily' && sEl.value && eEl.value) {
+      const ds = Math.floor((new Date(eEl.value) - new Date(sEl.value)) / 86400000) + 1;
+      days = Math.max(1, isNaN(ds) ? 1 : ds);
+    }
+    let unit = p24, label = '24 Jam';
+    if (dt === '6h') { unit = p6 > 0 ? p6 : Math.round((p24 * 0.45) / 1000) * 1000; label = '6 Jam'; }
+    else if (dt === '12h') { unit = p12 > 0 ? p12 : Math.round((p24 * 0.7) / 1000) * 1000; label = '12 Jam'; }
+    else if (dt === 'daily') { unit = p24 * days; label = days + ' hari'; }
+    const sub = unit * qty;
+    const del = Math.max(0, parseFloat(delEl.value || '0'));
+    document.getElementById('admEstDur').textContent = label;
+    document.getElementById('admEstQty').textContent = qty + ' unit';
+    document.getElementById('admEstSub').textContent = rp(sub);
+    document.getElementById('admEstDel').textContent = rp(del);
+    document.getElementById('admEstTot').textContent = rp(sub + del);
+  }
+  sEl?.addEventListener('change', () => {
+    if (eEl && (!eEl.value || eEl.value < sEl.value)) eEl.value = sEl.value;
+    calc();
+  });
+  [pEl, dEl, qEl, eEl, delEl].forEach(el => {
+    el?.addEventListener('input', calc);
+    el?.addEventListener('change', calc);
+  });
+  calc();
+})();
+</script>
 {% endblock %}

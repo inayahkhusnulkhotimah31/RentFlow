@@ -1,0 +1,37 @@
+{# Reusable FigCraft-style pill sub-tab bar for grouped admin sections #}
+{% macro render_subtabs(items) %}
+<div class="rf-subtabs-wrap mb-4">
+  <nav class="rf-subtabs" aria-label="Sub navigasi">
+    {% for label, icon, endpoint in items %}
+    <a href="{{ url_for(endpoint) }}" class="rf-subtab {{ 'active' if request.endpoint == endpoint or (endpoint == 'admin.bookings' and request.endpoint == 'admin.booking_detail') or (endpoint == 'admin.products' and request.endpoint in ('admin.product_create','admin.product_edit')) }}">
+      <i class="bi {{ icon }}"></i><span>{{ label }}</span>
+    </a>
+    {% endfor %}
+  </nav>
+</div>
+{% endmacro %}
+
+{% set booking_tabs = [
+  ('Daftar Booking', 'bi-calendar-check', 'admin.bookings'),
+  ('Transaksi Baru', 'bi-plus-circle', 'admin.booking_new'),
+  ('Cek Ketersediaan', 'bi-check2-square', 'admin.availability'),
+  ('Kalender', 'bi-calendar3', 'admin.calendar'),
+  ('Pengembalian', 'bi-arrow-return-left', 'admin.returns'),
+] %}
+
+{% set inventory_tabs = [
+  ('Data Barang', 'bi-box-seam', 'admin.products'),
+  ('Kategori', 'bi-tags', 'admin.categories'),
+  ('Maintenance', 'bi-wrench-adjustable', 'admin.maintenance'),
+  ('Kondisi Barang', 'bi-clipboard-check', 'admin.conditions'),
+] %}
+
+{% set finance_tabs = [
+  ('Verifikasi Bayar', 'bi-credit-card', 'admin.payments'),
+  ('Riwayat Transaksi', 'bi-receipt', 'admin.transactions'),
+] %}
+
+{% set settings_tabs = [
+  ('Pengaturan Toko', 'bi-gear', 'admin.settings'),
+  ('Tim & Staff', 'bi-person-badge', 'admin.staff'),
+] %}

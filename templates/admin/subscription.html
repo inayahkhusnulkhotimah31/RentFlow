@@ -11,12 +11,12 @@
       </div>
     </header>
     <div class="admin-content">
-      <div class="rf-card mb-4 p-4" style="background:linear-gradient(135deg,var(--navy),var(--navy-light));color:white;border:none;">
+      <div class="rf-card rf-dark-surface mb-4 p-4" style="background:linear-gradient(135deg,#136B67,#1F9B96);color:white;border:none;">
         <div class="d-flex justify-content-between flex-wrap gap-3 align-items-center">
           <div>
-            <div style="font-size:.75rem;text-transform:uppercase;color:rgba(255,255,255,.6);">Paket Saat Ini</div>
-            <h2 style="font-weight:800;margin:.2rem 0;">{{ tenant.plan_name }} <span class="badge bg-warning text-dark" style="font-size:.72rem;">{{ tenant.status|upper }}</span></h2>
-            {% if tenant.status == 'trial' and tenant.trial_ends_at %}<div style="font-size:.84rem;color:rgba(255,255,255,.75);">Trial berakhir: <strong>{{ tenant.trial_ends_at|date_id }}</strong></div>{% endif %}
+            <div style="font-size:.75rem;text-transform:uppercase;color:rgba(255,255,255,.86);font-weight:600;">Paket Saat Ini</div>
+            <h2 style="font-weight:800;margin:.2rem 0;color:#FFFFFF;">{{ tenant.plan_name }} <span class="badge bg-warning text-dark" style="font-size:.72rem;">{{ tenant.status|upper }}</span></h2>
+            {% if tenant.status == 'trial' and tenant.trial_ends_at %}<div style="font-size:.86rem;color:rgba(255,255,255,.92);">Trial berakhir: <strong>{{ tenant.trial_ends_at|date_id }}</strong></div>{% endif %}
           </div>
           <a href="{{ url_for('public.catalog', store=tenant.slug) }}" target="_blank" class="btn btn-sm btn-warning fw-semibold">Lihat Toko Publik <i class="bi bi-box-arrow-up-right"></i></a>
         </div>
@@ -83,7 +83,8 @@
 
               <div class="mb-3" id="proofGroup">
                 <label class="rf-label">Bukti Pembayaran QRIS (JPG/PNG/WEBP, max 4 MB)</label>
-                <input type="file" name="proof_image" id="proofInput" class="form-control" accept="image/jpeg,image/png,image/webp">
+                <input type="file" name="proof_image" id="proofInput" class="form-control" accept="image/jpeg,image/png,image/webp" data-preview="subProofPreview">
+                <img id="subProofPreview" alt="Preview bukti QRIS" class="d-none mt-2 rounded border" style="max-height:220px;object-fit:contain;background:#fff;padding:4px;">
               </div>
 
               <button class="btn-rf-primary w-100" id="submitSubBtn"><i class="bi bi-qr-code-scan me-1"></i> Kirim Bukti Pembayaran QRIS</button>

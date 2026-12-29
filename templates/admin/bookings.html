@@ -11,6 +11,7 @@
       </div>
     </header>
     <div class="admin-content">
+      {% from 'partials/admin_subtabs.html' import render_subtabs, booking_tabs %}{{ render_subtabs(booking_tabs) }}
       <div class="d-flex gap-2 flex-wrap mb-3">
         {% for v, l in [('','Semua'),('pending','Pending'),('confirmed','Dikonfirmasi'),('active','Aktif'),('completed','Selesai'),('cancelled','Dibatalkan'),('rejected','Ditolak')] %}
         <a href="{{ url_for('admin.bookings', status=v) }}" class="btn btn-sm {{ 'btn-primary' if status == v else 'btn-outline-secondary' }}" style="border-radius:20px;">{{ l }} {% if status_counts.get(v) %}<span class="badge bg-light text-dark">{{ status_counts[v] }}</span>{% endif %}</a>
@@ -29,7 +30,7 @@
         <table class="rf-table">
           <thead><tr><th>Kode</th><th>Pelanggan</th><th>Periode</th><th>Total</th><th>Status</th><th>Bayar</th><th></th></tr></thead>
           <tbody>
-            {% if not bookings %}<tr><td colspan="7" class="text-center py-4" style="color:var(--gray-400);">Tidak ada booking.</td></tr>{% endif %}
+            {% if not bookings %}<tr><td colspan="7" class="text-center py-5"><i class="bi bi-calendar-x d-block mb-2" style="font-size:2rem;color:var(--gray-300);"></i><div style="color:var(--gray-500);font-size:.88rem;margin-bottom:.75rem;">Tidak ada booking yang sesuai filter.</div><a href="{{ url_for('admin.booking_new') }}" class="btn-rf-primary" style="padding:.45rem 1.1rem;font-size:.8rem;border-radius:999px;"><i class="bi bi-plus-lg"></i> Buat Transaksi Baru</a></td></tr>{% endif %}
             {% for b in bookings %}
             <tr>
               <td><code>{{ b.booking_code }}</code></td>

@@ -11,6 +11,7 @@
       </div>
     </header>
     <div class="admin-content">
+      {% from 'partials/admin_subtabs.html' import render_subtabs, finance_tabs %}{{ render_subtabs(finance_tabs) }}
       <div class="d-flex gap-2 flex-wrap mb-3">
         {% for v, l in [('','Semua'),('pending','Pending'),('verified','Terverifikasi'),('rejected','Ditolak')] %}
         <a href="{{ url_for('admin.payments', status=v) }}" class="btn btn-sm {{ 'btn-primary' if status_filter == v else 'btn-outline-secondary' }}" style="border-radius:20px;">{{ l }}</a>

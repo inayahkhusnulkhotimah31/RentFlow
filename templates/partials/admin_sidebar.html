@@ -5,65 +5,76 @@
     <div style="min-width:0;">
       <span class="sidebar-logo-text">Rent<span>Flow</span></span>
       {% if current_tenant %}
-      <div style="font-size:.66rem;color:rgba(255,255,255,.6);max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">{{ current_tenant.name }}</div>
+      <div style="font-size:.7rem;color:rgba(255,255,255,.88);max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">{{ current_tenant.name }}</div>
       {% endif %}
     </div>
     <button type="button" class="sidebar-close-btn d-lg-none" data-sidebar-close aria-label="Tutup menu"><i class="bi bi-x-lg"></i></button>
   </div>
 
   {% if current_tenant %}
-  <div class="sidebar-tenant-pill" style="padding:.5rem 1.25rem .75rem;">
-    <a href="{{ url_for('admin.subscription') }}" class="d-flex justify-content-between align-items-center text-decoration-none px-2 py-1 rounded" style="background:rgba(255,255,255,.08);color:rgba(255,255,255,.85);font-size:.72rem;">
-      <span>Paket: <strong>{{ current_tenant.plan_name }}</strong></span>
-      <span class="badge {{ 'bg-success' if current_tenant.status == 'active' else ('bg-warning text-dark' if current_tenant.status == 'trial' else 'bg-danger') }}">{{ current_tenant.status|capitalize }}</span>
-    </a>
+  <div class="sidebar-tenant-pill" style="padding:.25rem 1.25rem .85rem;">
+    <div class="d-flex justify-content-between align-items-center gap-2 px-2 py-1 rounded-3" style="background:rgba(255,255,255,.14);color:#fff;font-size:.74rem;">
+      <a href="{{ url_for('admin.subscription') }}" class="text-decoration-none text-white d-flex align-items-center gap-1" style="min-width:0;">
+        <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">{{ current_tenant.plan_name }}</span>
+        <span class="badge {{ 'bg-warning text-dark' if current_tenant.status == 'trial' else ('bg-danger' if current_tenant.status == 'expired' else 'bg-light text-dark') }}" style="font-size:.62rem;">{{ current_tenant.status|capitalize }}</span>
+      </a>
+      <a href="{{ url_for('public.catalog', store=current_tenant.slug) }}" target="_blank" class="text-white" title="Lihat Toko Publik" aria-label="Lihat Toko Publik" style="opacity:.9;"><i class="bi bi-box-arrow-up-right"></i></a>
+    </div>
   </div>
   {% endif %}
 
   <nav class="sidebar-nav">
-    <p class="sidebar-section-label">Utama</p>
-    <a href="{{ url_for('admin.dashboard') }}" class="sidebar-item {{ 'active' if request.endpoint == 'admin.dashboard' }}"><i class="bi bi-grid-1x2"></i><span>Dashboard</span></a>
-    {% if current_tenant %}
-    <a href="{{ url_for('public.catalog', store=current_tenant.slug) }}" class="sidebar-item" target="_blank"><i class="bi bi-shop"></i><span>Lihat Toko Publik</span></a>
-    {% endif %}
+    {% set is_booking_grp = request.endpoint in ('admin.bookings','admin.booking_detail','admin.booking_new','admin.availability','admin.calendar','admin.returns') %}
+    {% set is_inv_grp = request.endpoint in ('admin.products','admin.product_create','admin.product_edit','admin.categories','admin.maintenance','admin.conditions') %}
+    {% set is_fin_grp = request.endpoint in ('admin.payments','admin.transactions') %}
+    {% set is_set_grp = request.endpoint in ('admin.settings','admin.staff') %}
 
-    <p class="sidebar-section-label">Inventaris</p>
-    <a href="{{ url_for('admin.products') }}" class="sidebar-item {{ 'active' if request.endpoint in ('admin.products','admin.product_create','admin.product_edit') }}"><i class="bi bi-box-seam"></i><span>Manajemen Barang</span></a>
-    <a href="{{ url_for('admin.categories') }}" class="sidebar-item {{ 'active' if request.endpoint == 'admin.categories' }}"><i class="bi bi-tags"></i><span>Kategori</span></a>
-    <a href="{{ url_for('admin.maintenance') }}" class="sidebar-item {{ 'active' if request.endpoint == 'admin.maintenance' }}"><i class="bi bi-wrench-adjustable"></i><span>Maintenance</span></a>
-
-    <p class="sidebar-section-label">Penyewaan (9 Modul)</p>
-    <a href="{{ url_for('admin.availability') }}" class="sidebar-item {{ 'active' if request.endpoint == 'admin.availability' }}"><i class="bi bi-check2-square"></i><span>Cek Ketersediaan</span></a>
-    <a href="{{ url_for('admin.booking_new') }}" class="sidebar-item {{ 'active' if request.endpoint == 'admin.booking_new' }}"><i class="bi bi-plus-square"></i><span>Transaksi Baru</span></a>
-    <a href="{{ url_for('admin.bookings') }}" class="sidebar-item {{ 'active' if request.endpoint in ('admin.bookings','admin.booking_detail') }}">
-      <i class="bi bi-calendar-check"></i><span>Booking</span>
+    <a href="{{ url_for('admin.dashboard') }}" class="sidebar-item {{ 'active' if request.endpoint == 'admin.dashboard' }}">
+      <i class="bi bi-grid-1x2"></i><span>Dashboard</span>
+    </a>
+    <a href="{{ url_for('admin.bookings') }}" class="sidebar-item {{ 'active' if is_booking_grp }}">
+      <i class="bi bi-calendar-check"></i><span>Booking &amp; Jadwal</span>
       {% if nav_counts.bookings > 0 %}<span class="sidebar-badge">{{ nav_counts.bookings }}</span>{% endif %}
     </a>
-    <a href="{{ url_for('admin.calendar') }}" class="sidebar-item {{ 'active' if request.endpoint == 'admin.calendar' }}"><i class="bi bi-calendar3"></i><span>Kalender</span></a>
-    <a href="{{ url_for('admin.transactions') }}" class="sidebar-item {{ 'active' if request.endpoint == 'admin.transactions' }}"><i class="bi bi-receipt"></i><span>Transaksi</span></a>
-
-    <p class="sidebar-section-label">Keuangan &amp; Operasional</p>
-    <a href="{{ url_for('admin.payments') }}" class="sidebar-item {{ 'active' if request.endpoint == 'admin.payments' }}"><i class="bi bi-credit-card"></i><span>Pembayaran</span></a>
-    <a href="{{ url_for('admin.returns') }}" class="sidebar-item {{ 'active' if request.endpoint == 'admin.returns' }}"><i class="bi bi-arrow-return-left"></i><span>Pengembalian</span></a>
-    <a href="{{ url_for('admin.conditions') }}" class="sidebar-item {{ 'active' if request.endpoint == 'admin.conditions' }}"><i class="bi bi-clipboard-check"></i><span>Kondisi Barang</span></a>
-    <a href="{{ url_for('admin.customers') }}" class="sidebar-item {{ 'active' if request.endpoint == 'admin.customers' }}"><i class="bi bi-people"></i><span>Pelanggan</span></a>
-    <a href="{{ url_for('admin.reports') }}" class="sidebar-item {{ 'active' if request.endpoint == 'admin.reports' }}"><i class="bi bi-bar-chart-line"></i><span>Laporan</span></a>
-
+    <a href="{{ url_for('admin.products') }}" class="sidebar-item {{ 'active' if is_inv_grp }}">
+      <i class="bi bi-box-seam"></i><span>Inventaris</span>
+    </a>
+    <a href="{{ url_for('admin.payments') }}" class="sidebar-item {{ 'active' if is_fin_grp }}">
+      <i class="bi bi-credit-card"></i><span>Keuangan</span>
+    </a>
+    <a href="{{ url_for('admin.customers') }}" class="sidebar-item {{ 'active' if request.endpoint == 'admin.customers' }}">
+      <i class="bi bi-people"></i><span>Pelanggan</span>
+    </a>
+    <a href="{{ url_for('admin.reports') }}" class="sidebar-item {{ 'active' if request.endpoint == 'admin.reports' }}">
+      <i class="bi bi-bar-chart-line"></i><span>Laporan</span>
+    </a>
     {% if is_tenant_owner %}
-    <p class="sidebar-section-label">Akun SaaS</p>
-    <a href="{{ url_for('admin.subscription') }}" class="sidebar-item {{ 'active' if request.endpoint == 'admin.subscription' }}"><i class="bi bi-gem"></i><span>Langganan</span></a>
-    <a href="{{ url_for('admin.staff') }}" class="sidebar-item {{ 'active' if request.endpoint == 'admin.staff' }}"><i class="bi bi-person-badge"></i><span>Tim / Staff</span></a>
-    <a href="{{ url_for('admin.settings') }}" class="sidebar-item {{ 'active' if request.endpoint == 'admin.settings' }}"><i class="bi bi-gear"></i><span>Pengaturan Toko</span></a>
+    <a href="{{ url_for('admin.subscription') }}" class="sidebar-item {{ 'active' if request.endpoint == 'admin.subscription' }}">
+      <i class="bi bi-gem"></i><span>Langganan</span>
+    </a>
+    <a href="{{ url_for('admin.settings') }}" class="sidebar-item {{ 'active' if is_set_grp }}">
+      <i class="bi bi-gear"></i><span>Pengaturan</span>
+    </a>
     {% endif %}
-
-    <a href="{{ url_for('auth.logout') }}" class="sidebar-item"><i class="bi bi-box-arrow-left"></i><span>Logout</span></a>
   </nav>
+
+  {% if is_tenant_owner %}
+  <div class="sidebar-upgrade-card">
+    <div style="position:relative;z-index:1;width:36px;height:36px;border-radius:10px;background:var(--navy);display:flex;align-items:center;justify-content:center;color:var(--amber);font-size:1.1rem;margin-bottom:.65rem;">
+      <i class="bi bi-camera2"></i>
+    </div>
+    <div class="sidebar-upgrade-title">Upgrade Paket!</div>
+    <div class="sidebar-upgrade-desc">Akses penuh kuota booking &amp; fitur laporan toko.</div>
+    <a href="{{ url_for('admin.subscription') }}" class="sidebar-upgrade-btn">Upgrade</a>
+  </div>
+  {% endif %}
 
   <div class="sidebar-user mt-auto">
     <div class="sidebar-avatar">{{ (session.get('user_name','A'))[0]|upper }}</div>
-    <div>
+    <div style="min-width:0;flex:1;">
       <div class="sidebar-user-name">{{ session.get('user_name','') }}</div>
       <div class="sidebar-user-role">{{ 'Pemilik Toko' if is_tenant_owner else 'Staff' }}</div>
     </div>
+    <a href="{{ url_for('auth.logout') }}" class="text-white" title="Keluar" aria-label="Keluar" style="opacity:.85;padding:6px;"><i class="bi bi-box-arrow-right fs-5"></i></a>
   </div>
 </aside>

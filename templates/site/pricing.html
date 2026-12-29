@@ -3,11 +3,11 @@
 {% block body %}
 {% include 'partials/navbar.html' %}
 <div style="padding-top:80px;min-height:100vh;background:var(--gray-50);">
-  <section style="background:linear-gradient(135deg,var(--navy-dark) 0%,var(--navy) 100%);padding:72px 0 64px;color:white;">
+  <section class="rf-dark-surface" style="background:linear-gradient(135deg,#136B67 0%,#1F9B96 60%,#2CAEA9 100%);padding:72px 0 64px;color:white;">
     <div class="container text-center">
       <span class="hero-badge" style="justify-content:center;margin:0 auto 1.25rem;"><span class="dot"></span> Paket Langganan SaaS</span>
-      <h1 style="font-size:clamp(2rem,4vw,2.9rem);font-weight:800;margin-bottom:1rem;">Harga Transparan untuk <span style="color:var(--amber);">Bisnis Rental Anda</span></h1>
-      <p style="color:rgba(255,255,255,.7);max-width:560px;margin:0 auto 1.5rem;">Mulai gratis dengan masa percobaan <strong>{{ trial_days }} hari</strong> tanpa kartu kredit.</p>
+      <h1 style="font-size:clamp(2rem,4vw,2.9rem);font-weight:800;margin-bottom:1rem;color:#FFFFFF;">Harga Transparan untuk <span style="color:var(--amber);">Bisnis Rental Anda</span></h1>
+      <p style="color:rgba(255,255,255,.92);max-width:560px;margin:0 auto 1.5rem;">Mulai gratis dengan masa percobaan <strong>{{ trial_days }} hari</strong> tanpa kartu kredit.</p>
       <div class="pricing-toggle-group">
         <button type="button" class="btn btn-sm btn-warning rounded-pill px-4 fw-semibold" id="btnMonthly">Bulanan</button>
         <button type="button" class="btn btn-sm text-white rounded-pill px-4 fw-semibold" id="btnYearly">Tahunan <span class="badge bg-success ms-1">Hemat 2 Bulan</span></button>

@@ -12,6 +12,7 @@
       <a href="{{ url_for('admin.product_create') }}" class="btn-rf-primary" style="padding:.55rem 1.2rem;font-size:.85rem;"><i class="bi bi-plus-lg"></i> Tambah Produk</a>
     </header>
     <div class="admin-content">
+      {% from 'partials/admin_subtabs.html' import render_subtabs, inventory_tabs %}{{ render_subtabs(inventory_tabs) }}
       <div class="rf-card mb-4 p-3">
         <form method="GET" class="row g-2 align-items-end">
           <div class="col-md-5"><input type="text" name="search" class="rf-input" placeholder="Nama atau kode produk..." value="{{ search }}"></div>
@@ -45,11 +46,11 @@
                 </td>
                 <td>
                   <div class="d-flex gap-1">
-                    <a href="{{ url_for('admin.product_edit', product_id=p.id) }}" class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil"></i></a>
-                    <form method="POST" style="display:inline;" onsubmit="return confirm('Hapus produk ini?')">
+                    <a href="{{ url_for('admin.product_edit', product_id=p.id) }}" class="btn btn-sm btn-outline-primary" aria-label="Edit {{ p.name }}" title="Edit"><i class="bi bi-pencil"></i></a>
+                    <form method="POST" style="display:inline;" onsubmit="return confirm('Hapus produk {{ p.name|e }}?')">
                       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                       <input type="hidden" name="delete_id" value="{{ p.id }}">
-                      <button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                      <button class="btn btn-sm btn-outline-danger" aria-label="Hapus {{ p.name }}" title="Hapus"><i class="bi bi-trash"></i></button>
                     </form>
                   </div>
                 </td>

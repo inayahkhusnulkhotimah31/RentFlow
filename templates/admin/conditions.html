@@ -11,6 +11,7 @@
       </div>
     </header>
     <div class="admin-content">
+      {% from 'partials/admin_subtabs.html' import render_subtabs, inventory_tabs %}{{ render_subtabs(inventory_tabs) }}
       <div class="row g-4">
         <div class="col-lg-4">
           <form method="POST" class="rf-card p-4">

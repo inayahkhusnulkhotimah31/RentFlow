@@ -11,6 +11,7 @@
       </div>
     </header>
     <div class="admin-content" style="max-width:800px;">
+      {% from 'partials/admin_subtabs.html' import render_subtabs, settings_tabs %}{{ render_subtabs(settings_tabs) }}
       <form method="POST">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <div class="rf-card p-4 mb-3">

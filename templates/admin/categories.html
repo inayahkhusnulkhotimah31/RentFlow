@@ -11,6 +11,7 @@
       </div>
     </header>
     <div class="admin-content">
+      {% from 'partials/admin_subtabs.html' import render_subtabs, inventory_tabs %}{{ render_subtabs(inventory_tabs) }}
       {% if errors %}<div class="alert alert-danger">{% for e in errors %}{{ e }}<br>{% endfor %}</div>{% endif %}
       <div class="row g-4">
         <div class="col-lg-4">
@@ -37,7 +38,7 @@
                     <form method="POST" style="display:inline;"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="action" value="toggle"><input type="hidden" name="cat_id" value="{{ c.id }}"><button class="status-badge {{ 'status-active' if c.is_active else 'status-cancelled' }}" style="border:none;cursor:pointer;">{{ 'Aktif' if c.is_active else 'Nonaktif' }}</button></form>
                   </td>
                   <td>
-                    <form method="POST" style="display:inline;" onsubmit="return confirm('Hapus kategori?')"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="action" value="delete"><input type="hidden" name="cat_id" value="{{ c.id }}"><button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button></form>
+                    <form method="POST" style="display:inline;" onsubmit="return confirm('Hapus kategori {{ c.name|e }}?')"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="action" value="delete"><input type="hidden" name="cat_id" value="{{ c.id }}"><button class="btn btn-sm btn-outline-danger" aria-label="Hapus kategori {{ c.name }}" title="Hapus"><i class="bi bi-trash"></i></button></form>
                   </td>
                 </tr>
                 {% endfor %}

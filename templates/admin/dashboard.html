@@ -24,10 +24,10 @@
       {% endif %}
       <div class="row g-3 mb-4">
         {% for icon, bg, color, label, val in [
-          ('bi-box-seam','rgba(27,122,94,.12)','var(--blue)','Unit Siap Sewa',kpi.ready_stock ~ ' Unit'),
-          ('bi-wrench-adjustable','rgba(239,68,68,.12)','var(--danger)','Dalam Perawatan',kpi.maintenance_stock ~ ' Unit'),
-          ('bi-calendar-check','rgba(245,158,11,.15)','var(--amber-dark)','Sewa Aktif / Pending',kpi.active_rentals ~ ' / ' ~ kpi.pending_bookings),
-          ('bi-cash-stack','rgba(16,185,129,.12)','var(--success)','Omzet Bulan Ini',kpi.month_revenue|rp)
+          ('bi-box-seam','#E0F7F4','var(--teal)','Unit Siap Sewa',kpi.ready_stock ~ ' Unit'),
+          ('bi-wrench-adjustable','#FEECEB','#C43E35','Dalam Perawatan',kpi.maintenance_stock ~ ' Unit'),
+          ('bi-calendar-check','#FFF8D9','#8A6500','Sewa Aktif / Pending',kpi.active_rentals ~ ' / ' ~ kpi.pending_bookings),
+          ('bi-cash-stack','#D7F3F6','var(--teal-dark)','Omzet Bulan Ini',kpi.month_revenue|rp)
         ] %}
         <div class="col-sm-6 col-xl-3">
           <div class="stat-widget">
@@ -53,7 +53,7 @@
               <table class="rf-table">
                 <thead><tr><th>Kode</th><th>Pelanggan</th><th>Total</th><th>Status</th><th></th></tr></thead>
                 <tbody>
-                  {% if not recent_bookings %}<tr><td colspan="5" class="text-center py-4" style="color:var(--gray-400);">Belum ada booking.</td></tr>{% endif %}
+                  {% if not recent_bookings %}<tr><td colspan="5" class="text-center py-5"><i class="bi bi-calendar-x d-block mb-2" style="font-size:2rem;color:var(--gray-300);"></i><div style="color:var(--gray-500);font-size:.88rem;margin-bottom:.75rem;">Belum ada booking masuk.</div><a href="{{ url_for('admin.booking_new') }}" class="btn-rf-primary" style="padding:.45rem 1.1rem;font-size:.8rem;border-radius:999px;"><i class="bi bi-plus-lg"></i> Buat Transaksi Pertama</a></td></tr>{% endif %}
                   {% for b in recent_bookings %}
                   <tr>
                     <td><code>{{ b.booking_code }}</code></td><td>{{ b.customer_name }}</td><td style="font-weight:700;">{{ b.total_amount|rp }}</td>
@@ -67,6 +67,11 @@
           </div>
         </div>
         <div class="col-lg-4">
+          <div class="rf-promo-card mb-4">
+            <div class="rf-promo-title">Unit kosong?</div>
+            <div class="rf-promo-desc">Cek jadwal &amp; buat transaksi sewa cepat untuk maksimalkan unit idle!</div>
+            <a href="{{ url_for('admin.booking_new') }}" class="rf-promo-btn"><i class="bi bi-plus-lg"></i> Buat Sewa</a>
+          </div>
           <div class="rf-card mb-4">
             <div class="rf-card-header"><span class="rf-card-title">Pemeriksaan Jadwal Hari Ini</span><a href="{{ url_for('admin.availability') }}" style="font-size:.78rem;">Semua</a></div>
             <div class="rf-card-body">

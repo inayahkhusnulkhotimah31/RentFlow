@@ -103,6 +103,7 @@ const Toast = {
       <button class="toast-close" onclick="this.closest('.toast-rf').remove()">
         <i class="bi bi-x"></i>
       </button>
+      ${duration > 0 ? `<div class="toast-rf-bar" style="animation-duration:${duration}ms;"></div>` : ''}
     `;
     this.container.appendChild(toast);
     if (duration > 0) {
@@ -212,6 +213,18 @@ window.Toast = Toast;
     if (!isMobile() && sidebar.classList.contains('mobile-open')) {
       closeMobile();
     }
+    if (isMobile() && sidebar.classList.contains('collapsed')) {
+      sidebar.classList.remove('collapsed');
+      document.querySelector('.admin-main')?.classList.remove('sidebar-collapsed');
+    }
+  });
+
+  window.addEventListener('orientationchange', () => {
+    setTimeout(() => {
+      if (!isMobile() && sidebar.classList.contains('mobile-open')) {
+        closeMobile();
+      }
+    }, 120);
   });
 })();
 
@@ -256,15 +269,96 @@ window.Toast = Toast;
 })();
 
 // ============================================================
-// CONFIRM DELETE DIALOGS
+// CUSTOM CONFIRMATION MODAL (replaces native confirm())
 // ============================================================
-document.querySelectorAll('[data-confirm]').forEach(el => {
-  el.addEventListener('click', function(e) {
-    if (!confirm(this.dataset.confirm || 'Apakah Anda yakin?')) {
-      e.preventDefault();
+(function() {
+  let modalEl = null;
+  let bsModal = null;
+  let pendingAction = null;
+
+  function ensureModal() {
+    if (modalEl) return;
+    modalEl = document.createElement('div');
+    modalEl.className = 'modal fade';
+    modalEl.id = 'rfConfirmModal';
+    modalEl.tabIndex = -1;
+    modalEl.setAttribute('aria-hidden', 'true');
+    modalEl.innerHTML = `
+      <div class="modal-dialog modal-dialog-centered modal-sm">
+        <div class="modal-content" style="border-radius:20px;">
+          <div class="modal-body text-center p-4">
+            <div style="width:54px;height:54px;border-radius:50%;background:#FEECEB;color:#C43E35;display:flex;align-items:center;justify-content:center;font-size:1.45rem;margin:0 auto .9rem;">
+              <i class="bi bi-exclamation-triangle-fill"></i>
+            </div>
+            <h5 style="font-weight:800;color:var(--navy);margin-bottom:.4rem;">Konfirmasi</h5>
+            <p id="rfConfirmMsg" style="font-size:.88rem;color:var(--gray-500);margin-bottom:1.25rem;">Apakah Anda yakin?</p>
+            <div class="d-flex gap-2 justify-content-center">
+              <button type="button" class="btn-rf-secondary flex-fill justify-content-center" style="padding:.55rem 1rem;border-radius:999px;font-size:.85rem;" data-bs-dismiss="modal">Batal</button>
+              <button type="button" id="rfConfirmOk" class="btn flex-fill" style="background:#C43E35;color:#fff;padding:.55rem 1rem;border-radius:999px;font-size:.85rem;font-weight:600;border:none;">Ya, Lanjutkan</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(modalEl);
+    bsModal = typeof bootstrap !== 'undefined' ? new bootstrap.Modal(modalEl) : null;
+    modalEl.querySelector('#rfConfirmOk').addEventListener('click', () => {
+      const fn = pendingAction;
+      pendingAction = null;
+      if (bsModal) bsModal.hide();
+      if (fn) fn();
+    });
+    modalEl.addEventListener('hidden.bs.modal', () => { pendingAction = null; });
+  }
+
+  function askConfirm(message, onConfirm) {
+    ensureModal();
+    if (!bsModal) {
+      if (window.confirm(message)) onConfirm();
+      return;
     }
+    modalEl.querySelector('#rfConfirmMsg').textContent = message || 'Apakah Anda yakin?';
+    pendingAction = onConfirm;
+    bsModal.show();
+  }
+
+  // Intercept inline onsubmit="return confirm('...')" forms cleanly
+  document.querySelectorAll('form[onsubmit*="confirm("]').forEach(form => {
+    const raw = form.getAttribute('onsubmit') || '';
+    const m = raw.match(/confirm\((['"])([\s\S]*?)\1\)/);
+    const msg = m ? m[2] : 'Apakah Anda yakin?';
+    form.removeAttribute('onsubmit');
+    form.addEventListener('submit', function(e) {
+      if (form.dataset.rfConfirmed === '1') {
+        delete form.dataset.rfConfirmed;
+        return;
+      }
+      e.preventDefault();
+      e.stopPropagation();
+      askConfirm(msg, () => {
+        form.dataset.rfConfirmed = '1';
+        form.requestSubmit ? form.requestSubmit() : form.submit();
+      });
+    });
   });
-});
+
+  // Intercept [data-confirm] elements
+  document.querySelectorAll('[data-confirm]').forEach(el => {
+    el.addEventListener('click', function(e) {
+      if (el.dataset.rfConfirmed === '1') {
+        delete el.dataset.rfConfirmed;
+        return;
+      }
+      e.preventDefault();
+      askConfirm(this.dataset.confirm || 'Apakah Anda yakin?', () => {
+        el.dataset.rfConfirmed = '1';
+        el.click();
+      });
+    });
+  });
+
+  window.rfConfirm = askConfirm;
+})();
 
 // ============================================================
 // FORM LOADING STATE
@@ -349,8 +443,8 @@ document.querySelectorAll('input[data-format="currency"]').forEach(input => {
 // ============================================================
 window.RentFlowCharts = {
   defaultColors: [
-    '#2563EB','#F59E0B','#10B981','#EF4444',
-    '#8B5CF6','#EC4899','#06B6D4','#84CC16'
+    '#1F9B96','#FDE06B','#D7F3F6','#F6B7C6',
+    '#14233C','#FF7F6B','#2CAEA9','#94A3B8'
   ],
 
   createLine(canvasId, labels, datasets, options = {}) {
@@ -362,37 +456,56 @@ window.RentFlowCharts = {
       options: {
         responsive: true,
         maintainAspectRatio: false,
+        animation: { duration: 750, easing: 'easeOutQuart' },
+        interaction: { mode: 'index', intersect: false },
         plugins: { legend: { display: datasets.length > 1 } },
         scales: {
-          y: { beginAtZero: true, grid: { color: 'rgba(0,0,0,.04)' } },
-          x: { grid: { display: false } }
+          y: { beginAtZero: true, grid: { color: '#EEF4F7' }, border: { display: false } },
+          x: { grid: { display: false }, border: { display: false } }
         },
         ...options
       }
     });
   },
 
-  createBar(canvasId, labels, data, label = '', color = '#2563EB') {
+  createBar(canvasId, labels, data, label = '', color = '#D7F3F6') {
     const ctx = document.getElementById(canvasId);
     if (!ctx || typeof Chart === 'undefined') return null;
+    const bgColors = data.map((_, i) => (i === data.length - 1 ? '#FDE06B' : '#D7F3F6'));
+    const hoverColors = data.map((_, i) => (i === data.length - 1 ? '#F7D142' : '#B7E8EE'));
     return new Chart(ctx, {
       type: 'bar',
       data: {
         labels,
         datasets: [{
           label, data,
-          backgroundColor: color + '33',
-          borderColor: color,
-          borderWidth: 2,
-          borderRadius: 6,
+          backgroundColor: bgColors,
+          hoverBackgroundColor: hoverColors,
+          borderColor: 'transparent',
+          borderWidth: 0,
+          borderRadius: { topLeft: 8, topRight: 8, bottomLeft: 4, bottomRight: 4 },
+          maxBarThickness: 34,
         }]
       },
       options: {
         responsive: true, maintainAspectRatio: false,
-        plugins: { legend: { display: false } },
+        animation: { duration: 750, easing: 'easeOutQuart' },
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            backgroundColor: '#FFFFFF',
+            titleColor: '#1F9B96',
+            bodyColor: '#7B8A9E',
+            borderColor: '#E3EDF2',
+            borderWidth: 1,
+            padding: 10,
+            cornerRadius: 12,
+            displayColors: false,
+          }
+        },
         scales: {
-          y: { beginAtZero: true, grid: { color: 'rgba(0,0,0,.04)' } },
-          x: { grid: { display: false } }
+          y: { beginAtZero: true, grid: { color: '#EEF4F7' }, border: { display: false }, ticks: { color: '#8D9BAE' } },
+          x: { grid: { display: false }, border: { display: false }, ticks: { color: '#64748B' } }
         }
       }
     });
@@ -414,8 +527,9 @@ window.RentFlowCharts = {
       },
       options: {
         responsive: true, maintainAspectRatio: false,
-        plugins: { legend: { position: 'bottom' } },
-        cutout: '65%',
+        animation: { duration: 800, animateRotate: true, animateScale: true, easing: 'easeOutQuart' },
+        plugins: { legend: { position: 'bottom', labels: { usePointStyle: true, boxWidth: 8, color: '#14233C' } } },
+        cutout: '68%',
       }
     });
   }
@@ -447,4 +561,138 @@ window.RentFlowCharts = {
     const titles = { success: 'Berhasil', error: 'Error', warning: 'Peringatan', info: 'Informasi' };
     Toast.show(titles[type] || 'Info', msg, type);
   }
+})();
+
+// ============================================================
+// SMOOTH NAVIGATION PROGRESS BAR
+// ============================================================
+(function() {
+  const bar = document.createElement('div');
+  bar.id = 'rfProgressBar';
+  document.body.appendChild(bar);
+
+  let timer = null;
+  const start = () => {
+    clearTimeout(timer);
+    bar.classList.add('active');
+    bar.style.width = '28%';
+    timer = setTimeout(() => { bar.style.width = '68%'; }, 180);
+    setTimeout(() => {
+      if (bar.classList.contains('active')) bar.style.width = '88%';
+    }, 900);
+  };
+  const done = () => {
+    clearTimeout(timer);
+    bar.style.width = '100%';
+    setTimeout(() => {
+      bar.classList.remove('active');
+      setTimeout(() => { bar.style.width = '0%'; }, 250);
+    }, 180);
+  };
+
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest('a[href]');
+    if (!a) return;
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    const href = a.getAttribute('href') || '';
+    if (
+      href.startsWith('#') ||
+      href.startsWith('javascript:') ||
+      href.startsWith('mailto:') ||
+      href.startsWith('tel:') ||
+      a.target === '_blank' ||
+      a.hasAttribute('download') ||
+      a.hasAttribute('data-bs-toggle')
+    ) return;
+    if (a.origin !== window.location.origin) return;
+    start();
+  });
+
+  document.addEventListener('submit', (e) => {
+    if (e.defaultPrevented) return;
+    start();
+  });
+
+  window.addEventListener('pageshow', done);
+})();
+
+// ============================================================
+// SOFT BUTTON RIPPLE EFFECT
+// ============================================================
+(function() {
+  const sel = '.btn-rf-primary, .btn-rf-secondary, .btn-rf-amber, .btn-rf-outline, .btn-book-now, .rf-promo-btn, .sidebar-upgrade-btn';
+  document.addEventListener('pointerdown', (e) => {
+    const btn = e.target.closest(sel);
+    if (!btn || btn.disabled) return;
+    const rect = btn.getBoundingClientRect();
+    const ripple = document.createElement('span');
+    ripple.className = 'rf-ripple';
+    ripple.style.left = (e.clientX - rect.left) + 'px';
+    ripple.style.top = (e.clientY - rect.top) + 'px';
+    btn.appendChild(ripple);
+    setTimeout(() => ripple.remove(), 580);
+  });
+})();
+
+// ============================================================
+// STAGGERED SMOOTH ENTRANCE FOR CARDS & TABLE ROWS
+// ============================================================
+(function() {
+  const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduced) return;
+
+  const targets = [
+    ...document.querySelectorAll('.stat-widget, .rf-promo-card, .product-card, .category-card'),
+    ...Array.from(document.querySelectorAll('.rf-table tbody tr')).slice(0, 12)
+  ];
+  if (!targets.length) return;
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (!entry.isIntersecting) return;
+      const el = entry.target;
+      const delay = parseInt(el.dataset.rfDelay || '0', 10);
+      setTimeout(() => el.classList.add('rf-in'), delay);
+      observer.unobserve(el);
+    });
+  }, { threshold: 0.06, rootMargin: '0px 0px -20px 0px' });
+
+  targets.forEach((el, idx) => {
+    el.classList.add('rf-stagger');
+    el.dataset.rfDelay = String(Math.min((idx % 6) * 55, 280));
+    observer.observe(el);
+  });
+})();
+
+// ============================================================
+// SMOOTH IMAGE FADE-IN ON LOAD
+// ============================================================
+(function() {
+  document.querySelectorAll('.product-card-img, .product-detail-img').forEach((img) => {
+    if (img.complete && img.naturalWidth > 0) return;
+    img.classList.add('rf-img-fade');
+    const show = () => img.classList.add('rf-loaded');
+    img.addEventListener('load', show, { once: true });
+    img.addEventListener('error', show, { once: true });
+  });
+})();
+
+// ============================================================
+// FLOATING BACK-TO-TOP BUTTON
+// ============================================================
+(function() {
+  const btn = document.createElement('button');
+  btn.id = 'rfBackToTop';
+  btn.type = 'button';
+  btn.setAttribute('aria-label', 'Kembali ke atas');
+  btn.innerHTML = '<i class="bi bi-arrow-up"></i>';
+  document.body.appendChild(btn);
+
+  const toggle = () => btn.classList.toggle('visible', window.scrollY > 360);
+  window.addEventListener('scroll', toggle, { passive: true });
+  toggle();
+
+  btn.addEventListener('click', () => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
 })();

@@ -24,7 +24,7 @@
           {% else %}
             <a href="{{ url_for('customer.dashboard') }}" class="btn-nav-login"><i class="bi bi-person-circle me-1"></i>{{ session.get('user_name','') }}</a>
           {% endif %}
-          <a href="{{ url_for('auth.logout') }}" class="btn-nav-cta">Logout</a>
+          <a href="{{ url_for('auth.logout') }}" class="btn-nav-cta">Keluar</a>
         {% else %}
           <a href="{{ url_for('auth.login') }}" class="btn-nav-login">Masuk</a>
           <a href="{{ url_for('auth.register_tenant_view') }}" class="btn-nav-cta"><i class="bi bi-rocket-takeoff me-1"></i>Buka Toko Gratis</a>

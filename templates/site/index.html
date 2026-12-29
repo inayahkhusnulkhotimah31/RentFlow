@@ -3,14 +3,17 @@
 {% block body %}
 {% include 'partials/navbar.html' %}
 
-<section class="hero-section">
-  <div class="hero-grid-bg"></div>
-  <div class="container position-relative">
-    <div class="row align-items-center">
-      <div class="col-lg-6">
+<section class="hero-section depth-hero" id="secHero">
+  <div class="hero-grid-bg" data-depth="0.14"></div>
+  <div class="depth-orb depth-orb-1" data-depth="-0.22"></div>
+  <div class="depth-orb depth-orb-2" data-depth="0.18"></div>
+  <div class="depth-orb depth-orb-3" data-depth="-0.12"></div>
+  <div class="container position-relative" style="z-index:2;">
+    <div class="row align-items-center g-4 g-lg-5">
+      <div class="col-lg-6" data-depth="-0.08">
         <div class="hero-badge"><span class="dot"></span>SaaS Rental Kamera &amp; Sound System</div>
-        <h1 class="hero-title">Kelola Penyewaan <span class="accent">Lebih Mudah</span>,<br>Teratur, dan<br><span class="accent-blue">Terkendali.</span></h1>
-        <p class="hero-desc">Solusi web SaaS untuk bisnis <strong>Rental Kamera</strong> &amp; <strong>Rental Sound System</strong>: cegah double booking otomatis, pisahkan stok maintenance, dukung durasi 6/12/24 jam &amp; harian, serta catat ongkir langsung ke laporan.</p>
+        <h1 class="hero-title">Kelola Penyewaan <span class="accent">Lebih Mudah</span>,<br>Rapi, dan <span style="color:#CFF4F1;">Terkendali.</span></h1>
+        <p class="hero-desc">Platform modern untuk bisnis <strong>Rental Kamera</strong> &amp; <strong>Sound System</strong>: cegah double booking otomatis, pisahkan stok maintenance, dukung durasi 6/12/24 jam, dan pantau omzet real-time dari satu dashboard.</p>
         <div class="hero-actions">
           <a href="{{ url_for('auth.register_tenant_view') }}" class="btn-rf-amber"><i class="bi bi-rocket-takeoff"></i> Buka Toko Gratis</a>
           <a href="{{ url_for('public.catalog') }}" class="btn-rf-outline"><i class="bi bi-camera"></i> Jelajahi Katalog</a>
@@ -21,18 +24,57 @@
           <div class="hero-stat-item"><div class="stat-num" data-counter data-target="{{ stats.total_customers }}" data-suffix="+">0+</div><div class="stat-label">Pelanggan Aktif</div></div>
         </div>
       </div>
+
+      <!-- Interactive FigCraft-Style Mini Dashboard Mockup with 3D Scroll Depth -->
       <div class="col-lg-6">
-        <div class="hero-visual">
-          <div class="hero-image-wrap">
-            <img src="https://images.unsplash.com/photo-1516035069371-29a1b244cc32?w=800&q=80" alt="Kamera Profesional">
+        <div class="hero-depth-stage" data-depth="0.1">
+          <div class="depth-chip depth-chip-top" data-depth="-0.2">
+            <div class="depth-chip-icon" style="background:#E0F7F4;color:#177E7A;"><i class="bi bi-shield-check"></i></div>
+            <div><strong>Anti Double-Booking</strong><small>Cek bentrok hingga jam</small></div>
           </div>
-          <div class="hero-float-card card-1">
-            <div class="float-icon" style="background:rgba(37,99,235,.1);"><i class="bi bi-check-circle-fill text-blue" style="font-size:1.3rem;"></i></div>
-            <div><div class="float-label">Status</div><div class="float-value">Multi-Tenant Ready</div></div>
+          <div class="depth-chip depth-chip-bot" data-depth="0.22">
+            <div class="depth-chip-icon" style="background:#FFF8D9;color:#8A6500;"><i class="bi bi-graph-up-arrow"></i></div>
+            <div><strong>+24% Omzet</strong><small>Rekap otomatis bulanan</small></div>
           </div>
-          <div class="hero-float-card card-2">
-            <div class="float-icon" style="background:rgba(245,158,11,.1);"><i class="bi bi-star-fill" style="font-size:1.3rem;color:var(--amber);"></i></div>
-            <div><div class="float-label">Backend</div><div class="float-value">Python + Flask</div></div>
+          <div class="hero-mockup" aria-label="Preview Dashboard RentFlow">
+          <div class="hm-side">
+            <div class="hm-brand"><span class="hm-brand-dot"></span>Rent<span style="color:var(--amber);">Flow</span></div>
+            <div class="hm-nav"><i class="bi bi-grid-1x2"></i> Dashboard</div>
+            <div class="hm-nav active"><i class="bi bi-calendar-check"></i> Booking</div>
+            <div class="hm-nav"><i class="bi bi-box-seam"></i> Inventaris</div>
+            <div class="hm-nav"><i class="bi bi-credit-card"></i> Keuangan</div>
+            <div class="hm-nav"><i class="bi bi-bar-chart"></i> Laporan</div>
+            <div class="hm-promo">
+              <div class="hm-promo-t">Upgrade!</div>
+              <span class="hm-promo-b">Pro</span>
+            </div>
+          </div>
+          <div class="hm-main">
+            <div class="hm-top">
+              <h2 class="hm-title">My Bookings</h2>
+              <span class="hm-pill"><i class="bi bi-download me-1"></i>Laporan</span>
+            </div>
+            <div class="hm-bars">
+              <div class="hm-tip">Rp 1.894.000<small>Total hari ini</small></div>
+              {% for h in [46, 68, 86, 40, 74, 48, 34, 52, 62, 44, 32, 76, 46, 36] %}
+              <div class="hm-bar {{ 'today' if loop.index == 9 }}" style="height:{{ h }}%;" title="Hari {{ loop.index }}"></div>
+              {% endfor %}
+            </div>
+            <div class="hm-rows">
+              <div class="hm-row">
+                <div><strong>Sony A7 III + 24-70mm</strong><small>24 Jam · 1 unit</small></div>
+                <span class="hm-badge-ok">Disetujui</span>
+              </div>
+              <div class="hm-row">
+                <div><strong>Sound System 2000W</strong><small>12 Jam · 1 set</small></div>
+                <span class="hm-badge-p">Pending</span>
+              </div>
+              <div class="hm-row">
+                <div><strong>Gimbal DJI RS3 Pro</strong><small>2 Hari · 1 unit</small></div>
+                <span class="hm-badge-ok">Disetujui</span>
+              </div>
+            </div>
+          </div>
           </div>
         </div>
       </div>
@@ -40,9 +82,134 @@
   </div>
 </section>
 
-<section class="section-pad bg-white">
-  <div class="container">
-    <div class="section-header reveal">
+<!-- Side Scroll Depth Navigation Rail (Desktop) -->
+<nav class="depth-rail" aria-label="Navigasi bagian halaman">
+  <a href="#secHero" class="active" title="Beranda"></a>
+  <a href="#secSteps" title="Cara Kerja"></a>
+  <a href="#showcaseSection" title="Preview Dashboard"></a>
+  <a href="#secCategories" title="Kategori"></a>
+  <a href="#secFeatured" title="Produk Unggulan"></a>
+</nav>
+
+<!-- Cara Kerja (3 Langkah) — Floating Sheet Over Hero -->
+<section class="section-pad-sm depth-sheet" id="secSteps" style="background:var(--gray-50);">
+  <div class="depth-section-orb" data-depth="0.09" style="width:280px;height:280px;top:-80px;right:-60px;background:radial-gradient(circle,rgba(31,155,150,.14),transparent 70%);"></div>
+  <div class="container position-relative" style="z-index:2;">
+    <div class="section-header depth-reveal mb-5">
+      <span class="section-eyebrow">Cara Kerja</span>
+      <h2 class="section-title">Mulai Kelola Rental dalam 3 Langkah</h2>
+      <p class="section-subtitle">Tanpa ribet instalasi — langsung punya URL katalog toko dan dashboard operasional sendiri.</p>
+    </div>
+    <div class="row g-4">
+      {% for num, bg, fg, title, desc in [
+        ('01', '#E0F7F4', '#177E7A', 'Daftar Toko Gratis', 'Buat akun toko dalam 2 menit, pilih jenis usaha kamera atau sound system, dan dapatkan masa trial 14 hari.'),
+        ('02', '#FFF8D9', '#8A6500', 'Input Unit & Harga Fleksibel', 'Atur tarif 6 jam, 12 jam, 24 jam, hingga harian lengkap dengan stok perawatan dan checklist kelengkapan.'),
+        ('03', '#FDE6EC', '#B84D6E', 'Terima Booking Anti-Bentrok', 'Pelanggan booking dari HP atau kasir WA; jadwal otomatis dikunci, pembayaran & laporan terekap rapi.')
+      ] %}
+      <div class="col-md-4 reveal">
+        <div class="rf-card p-4 h-100 text-center" style="border:1px solid var(--gray-200);">
+          <div class="step-badge-num" style="background:{{ bg }};color:{{ fg }};">{{ num }}</div>
+          <h3 style="font-size:1.08rem;font-weight:800;color:var(--navy);margin-bottom:.5rem;">{{ title }}</h3>
+          <p style="font-size:.88rem;color:var(--gray-500);margin:0;line-height:1.65;">{{ desc }}</p>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- Preview Dashboard Interaktif (auto-cycle + hover + swipe + scroll depth) -->
+<section class="section-pad depth-sheet-white showcase-section" id="showcaseSection">
+  <div class="depth-section-orb" data-depth="-0.1" style="width:320px;height:320px;bottom:-90px;left:-70px;background:radial-gradient(circle,rgba(253,224,107,.24),transparent 70%);"></div>
+  <div class="container position-relative" style="z-index:2;">
+    <div class="section-header depth-reveal mb-4">
+      <span class="section-eyebrow">Preview Dashboard</span>
+      <h2 class="section-title">Satu Panel Bersih untuk Semua Operasional</h2>
+      <p class="section-subtitle">Berputar otomatis — cukup arahkan kursor atau geser layar untuk melihat tiap fitur tanpa perlu klik.</p>
+    </div>
+
+    <div class="showcase-tabs-wrap mb-4">
+      <div class="rf-subtabs" role="tablist" aria-label="Preview fitur dashboard">
+        <button type="button" class="rf-subtab showcase-tab active border-0" data-showcase="booking"><i class="bi bi-calendar-check"></i><span>Booking &amp; Anti-Bentrok</span><span class="showcase-progress"></span></button>
+        <button type="button" class="rf-subtab showcase-tab border-0" data-showcase="inventaris"><i class="bi bi-wrench-adjustable"></i><span>Stok &amp; Maintenance</span><span class="showcase-progress"></span></button>
+        <button type="button" class="rf-subtab showcase-tab border-0" data-showcase="laporan"><i class="bi bi-bar-chart-line"></i><span>Laporan &amp; Ongkir</span><span class="showcase-progress"></span></button>
+      </div>
+    </div>
+
+    <div class="showcase-shell reveal" id="showcaseShell">
+      <div class="showcase-inner">
+        <div class="showcase-pane" data-pane="booking">
+          <div class="row align-items-center g-4">
+            <div class="col-lg-5">
+              <span class="badge rounded-pill mb-2 px-3 py-2" style="background:#E0F7F4;color:#177E7A;">Cegah Double Booking</span>
+              <h3 style="font-size:1.5rem;font-weight:800;color:var(--navy);">Validasi Jadwal Akurat Hingga Jam</h3>
+              <p style="color:var(--gray-500);font-size:.92rem;line-height:1.7;">Setiap transaksi baru otomatis memeriksa bentrok tanggal dan jam dengan sewa aktif — cocok untuk sewa durasi pendek 6 jam maupun event multi-hari.</p>
+              <a href="{{ url_for('auth.register_tenant_view') }}" class="btn-rf-primary mt-2" style="padding:.6rem 1.4rem;font-size:.86rem;"><i class="bi bi-arrow-right-circle"></i> Coba Gratis</a>
+            </div>
+            <div class="col-lg-7">
+              <div class="table-responsive rounded-4 border" style="border-color:var(--gray-200) !important;">
+                <table class="rf-table mb-0">
+                  <thead><tr><th>Unit</th><th>Durasi</th><th>Jadwal</th><th>Status</th></tr></thead>
+                  <tbody>
+                    <tr><td><strong>Sony A7 III</strong></td><td>6 Jam</td><td>09:00 – 15:00</td><td><span class="status-badge status-active"><span class="dot"></span>Terkunci</span></td></tr>
+                    <tr><td><strong>Speaker RCF 15"</strong></td><td>12 Jam</td><td>08:00 – 20:00</td><td><span class="status-badge status-pending"><span class="dot"></span>Pending</span></td></tr>
+                    <tr><td><strong>Lensa 70-200mm</strong></td><td>24 Jam</td><td>Besok, 10:00</td><td><span class="status-badge status-confirmed"><span class="dot"></span>Tersedia</span></td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="showcase-pane d-none" data-pane="inventaris">
+          <div class="row align-items-center g-4">
+            <div class="col-lg-5">
+              <span class="badge rounded-pill mb-2 px-3 py-2" style="background:#FFF8D9;color:#8A6500;">Kontrol Unit</span>
+              <h3 style="font-size:1.5rem;font-weight:800;color:var(--navy);">Pisahkan Unit Rusak &amp; Servis</h3>
+              <p style="color:var(--gray-500);font-size:.92rem;line-height:1.7;">Unit yang masuk perawatan otomatis dikurangi dari stok siap sewa sehingga tidak pernah terlanjur dijanjikan ke pelanggan.</p>
+              <a href="{{ url_for('auth.register_tenant_view') }}" class="btn-rf-primary mt-2" style="padding:.6rem 1.4rem;font-size:.86rem;"><i class="bi bi-arrow-right-circle"></i> Atur Inventaris</a>
+            </div>
+            <div class="col-lg-7">
+              <div class="row g-3">
+                <div class="col-sm-4"><div class="rf-card p-3 text-center" style="background:#E0F7F4;border:none;"><div style="font-size:1.8rem;font-weight:800;color:#177E7A;">18</div><div style="font-size:.78rem;font-weight:600;color:#177E7A;">Unit Siap Sewa</div></div></div>
+                <div class="col-sm-4"><div class="rf-card p-3 text-center" style="background:#FEECEB;border:none;"><div style="font-size:1.8rem;font-weight:800;color:#C43E35;">2</div><div style="font-size:.78rem;font-weight:600;color:#C43E35;">Sedang Servis</div></div></div>
+                <div class="col-sm-4"><div class="rf-card p-3 text-center" style="background:#FFF8D9;border:none;"><div style="font-size:1.8rem;font-weight:800;color:#8A6500;">100%</div><div style="font-size:.78rem;font-weight:600;color:#8A6500;">Checklist Terdata</div></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="showcase-pane d-none" data-pane="laporan">
+          <div class="row align-items-center g-4">
+            <div class="col-lg-5">
+              <span class="badge rounded-pill mb-2 px-3 py-2" style="background:#FDE6EC;color:#B84D6E;">Keuangan Rapi</span>
+              <h3 style="font-size:1.5rem;font-weight:800;color:var(--navy);">Omzet, Ongkir &amp; Export CSV</h3>
+              <p style="color:var(--gray-500);font-size:.92rem;line-height:1.7;">Semua pendapatan sewa, biaya antar, denda keterlambatan, dan biaya perawatan dirangkum otomatis dan siap diunduh kapan saja.</p>
+              <a href="{{ url_for('public.pricing') }}" class="btn-rf-primary mt-2" style="padding:.6rem 1.4rem;font-size:.86rem;"><i class="bi bi-gem"></i> Lihat Paket SaaS</a>
+            </div>
+            <div class="col-lg-7">
+              <div class="rf-card p-4" style="background:var(--gray-50);border:none;">
+                <div class="d-flex justify-content-between mb-2"><span style="font-size:.86rem;color:var(--gray-500);">Omzet Sewa Bulan Ini</span><strong style="color:var(--teal);">Rp 14.850.000</strong></div>
+                <div class="d-flex justify-content-between mb-2"><span style="font-size:.86rem;color:var(--gray-500);">Total Biaya Antar (Ongkir)</span><strong style="color:var(--navy);">Rp 920.000</strong></div>
+                <div class="d-flex justify-content-between"><span style="font-size:.86rem;color:var(--gray-500);">Biaya Maintenance</span><strong style="color:#C43E35;">Rp 350.000</strong></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="showcase-dots" aria-hidden="true">
+      <span class="showcase-dot active" data-dot="booking"></span>
+      <span class="showcase-dot" data-dot="inventaris"></span>
+      <span class="showcase-dot" data-dot="laporan"></span>
+    </div>
+  </div>
+</section>
+
+<section class="section-pad depth-sheet-soft" id="secCategories" style="background:var(--gray-50);">
+  <div class="depth-section-orb" data-depth="0.07" style="width:260px;height:260px;top:-60px;left:15%;background:radial-gradient(circle,rgba(246,183,198,.25),transparent 70%);"></div>
+  <div class="container position-relative" style="z-index:2;">
+    <div class="section-header depth-reveal">
       <span class="section-eyebrow">Kategori</span>
       <h2 class="section-title">Temukan Peralatan Yang Anda Butuhkan</h2>
     </div>
@@ -61,7 +228,7 @@
 </section>
 
 {% if partner_stores %}
-<section class="section-pad" style="background:var(--gray-50);">
+<section class="section-pad bg-white">
   <div class="container">
     <div class="section-header reveal">
       <span class="section-eyebrow">Toko Partner</span>
@@ -72,7 +239,7 @@
       <div class="col-md-4">
         <div class="rf-card h-100 p-4 d-flex flex-column">
           <div class="d-flex align-items-center gap-3 mb-3">
-            <div style="width:48px;height:48px;flex-shrink:0;border-radius:12px;background:linear-gradient(135deg,var(--blue),var(--navy));display:flex;align-items:center;justify-content:center;color:white;font-weight:800;font-size:1.2rem;">{{ s.name[0]|upper }}</div>
+            <div style="width:48px;height:48px;flex-shrink:0;border-radius:14px;background:linear-gradient(135deg,var(--teal),var(--teal-dark));display:flex;align-items:center;justify-content:center;color:white;font-weight:800;font-size:1.2rem;">{{ s.name[0]|upper }}</div>
             <div style="min-width:0;">
               <h4 style="font-size:1rem;font-weight:800;color:var(--navy);margin:0;">{{ s.name }}</h4>
               <div style="font-size:.76rem;color:var(--gray-400);"><i class="bi bi-geo-alt"></i> {{ s.city or 'Indonesia' }} · {{ s.plan_name }}</div>
@@ -90,9 +257,9 @@
 </section>
 {% endif %}
 
-<section class="section-pad bg-white">
-  <div class="container">
-    <div class="section-header reveal">
+<section class="section-pad depth-sheet-soft" id="secFeatured" style="background:var(--gray-50);">
+  <div class="container position-relative" style="z-index:2;">
+    <div class="section-header depth-reveal">
       <span class="section-eyebrow">Produk Unggulan</span>
       <h2 class="section-title">Pilihan Terbaik dari Toko Partner</h2>
     </div>
@@ -101,7 +268,7 @@
       <div class="col-sm-6 col-lg-4">
         <div class="product-card h-100">
           <div class="product-card-img-wrap">
-            <img class="product-card-img" src="{{ product_img(p.category_slug, loop.index0) }}" alt="{{ p.name }}" loading="lazy">
+            <img class="product-card-img" src="{{ upload_url('products', p.thumbnail) if p.thumbnail else product_img(p.category_slug, loop.index0) }}" alt="{{ p.name }}" loading="lazy">
             <span class="product-badge badge-blue">Unggulan</span>
           </div>
           <div class="product-card-body d-flex flex-column gap-2">
@@ -124,10 +291,10 @@
   </div>
 </section>
 
-<section class="section-pad-sm" style="background:linear-gradient(135deg,var(--navy) 0%,var(--navy-light) 100%);">
+<section class="section-pad-sm" style="background:linear-gradient(135deg,#136B67 0%,#1F9B96 60%,#2CAEA9 100%);">
   <div class="container text-center">
-    <h2 class="text-white" style="font-size:2rem;font-weight:800;margin-bottom:1rem;">Siap Mengembangkan Bisnis Rental Anda?</h2>
-    <p style="color:rgba(255,255,255,.7);max-width:520px;margin:0 auto 2rem;">Daftar toko Anda gratis dengan masa trial 14 hari, atau jelajahi ratusan peralatan dari toko partner RentFlow.</p>
+    <h2 class="text-white" style="font-size:clamp(1.6rem,3vw,2.15rem);font-weight:800;margin-bottom:1rem;">Siap Mengembangkan Bisnis Rental Anda?</h2>
+    <p style="color:rgba(255,255,255,.88);max-width:520px;margin:0 auto 2rem;">Daftar toko Anda gratis dengan masa trial 14 hari, atau jelajahi peralatan dari toko partner RentFlow.</p>
     <div class="d-flex justify-content-center gap-3 flex-wrap">
       <a href="{{ url_for('auth.register_tenant_view') }}" class="btn-rf-amber"><i class="bi bi-rocket-takeoff"></i> Buka Toko Gratis</a>
       <a href="{{ url_for('public.pricing') }}" class="btn-rf-outline"><i class="bi bi-gem"></i> Lihat Harga Paket</a>
@@ -136,4 +303,193 @@
 </section>
 
 {% include 'partials/footer.html' %}
+{% endblock %}
+{% block extra_scripts %}
+<script>
+(function(){
+  const section = document.getElementById('showcaseSection');
+  const shell = document.getElementById('showcaseShell');
+  const tabs = Array.from(document.querySelectorAll('[data-showcase]'));
+  const panes = Array.from(document.querySelectorAll('.showcase-pane'));
+  const dots = Array.from(document.querySelectorAll('[data-dot]'));
+  if (!section || !tabs.length) return;
+
+  const order = tabs.map(t => t.dataset.showcase);
+  let idx = 0;
+  let paused = false;
+  let timer = null;
+  const INTERVAL = 4600;
+
+  function show(key) {
+    idx = Math.max(0, order.indexOf(key));
+    tabs.forEach(t => {
+      const isAct = t.dataset.showcase === key;
+      t.classList.remove('active');
+      if (isAct) {
+        // Restart smooth yellow progress bar animation
+        void t.offsetWidth;
+        t.classList.add('active');
+      }
+    });
+    panes.forEach(p => {
+      const isAct = p.dataset.pane === key;
+      p.classList.toggle('d-none', !isAct);
+      if (isAct) {
+        p.style.animation = 'none';
+        void p.offsetWidth;
+        p.style.animation = '';
+      }
+    });
+    dots.forEach(d => d.classList.toggle('active', d.dataset.dot === key));
+  }
+
+  function schedule() {
+    clearTimeout(timer);
+    if (paused) return;
+    timer = setTimeout(() => {
+      show(order[(idx + 1) % order.length]);
+      schedule();
+    }, INTERVAL);
+  }
+
+  // Switch immediately on hover OR click — no clicking required!
+  tabs.forEach(t => {
+    const activate = () => {
+      if (order[idx] !== t.dataset.showcase) show(t.dataset.showcase);
+      schedule();
+    };
+    t.addEventListener('mouseenter', activate);
+    t.addEventListener('focus', activate);
+    t.addEventListener('click', activate);
+  });
+
+  // Pause auto-cycle gently while reading inside the card
+  const setPaused = (state) => {
+    paused = state;
+    section.classList.toggle('is-paused', state);
+    if (state) clearTimeout(timer);
+    else schedule();
+  };
+  shell?.addEventListener('mouseenter', () => setPaused(true));
+  shell?.addEventListener('mouseleave', () => {
+    setPaused(false);
+    shell.style.transform = '';
+  });
+
+  // Interactive 3D tilt following mouse OR touch finger on ALL devices
+  function bindTilt(el, maxDeg) {
+    if (!el) return;
+    el.addEventListener('pointermove', (e) => {
+      const r = el.getBoundingClientRect();
+      const rx = ((e.clientY - r.top) / r.height - 0.5) * (-maxDeg * 2);
+      const ry = ((e.clientX - r.left) / r.width - 0.5) * (maxDeg * 2);
+      el.style.transform = `perspective(1200px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`;
+    });
+    el.addEventListener('pointerleave', () => { el.style.transform = ''; });
+  }
+  bindTilt(shell, 2.2);
+  bindTilt(document.querySelector('.hero-depth-stage .hero-mockup'), 3.2);
+
+  // Touch swipe left/right on mobile
+  let tx = 0;
+  shell?.addEventListener('touchstart', (e) => { tx = e.changedTouches[0].screenX; }, { passive: true });
+  shell?.addEventListener('touchend', (e) => {
+    const dx = e.changedTouches[0].screenX - tx;
+    if (Math.abs(dx) < 40) return;
+    const nextIdx = dx < 0 ? (idx + 1) % order.length : (idx - 1 + order.length) % order.length;
+    show(order[nextIdx]);
+    schedule();
+  }, { passive: true });
+
+  schedule();
+})();
+
+// ============================================================
+// SCROLL DEPTH ENGINE (Active on ALL Devices: Mobile, Tablet, Desktop)
+// ============================================================
+(function(){
+  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+  const reveals = document.querySelectorAll('.depth-reveal');
+  if (reveals.length) {
+    const revObs = new IntersectionObserver((entries) => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          e.target.classList.add('visible');
+          revObs.unobserve(e.target);
+        }
+      });
+    }, { threshold: 0.1, rootMargin: '0px 0px -24px 0px' });
+    reveals.forEach(el => revObs.observe(el));
+  }
+
+  const depthEls = Array.from(document.querySelectorAll('[data-depth]'));
+  const showcaseShell = document.getElementById('showcaseShell');
+  const railLinks = Array.from(document.querySelectorAll('.depth-rail a'));
+  const sections = railLinks.map(a => document.querySelector(a.getAttribute('href'))).filter(Boolean);
+  let interactingShell = false;
+  if (showcaseShell) {
+    showcaseShell.addEventListener('pointerenter', () => { interactingShell = true; });
+    showcaseShell.addEventListener('pointerleave', () => { interactingShell = false; });
+  }
+
+  let ticking = false;
+  function updateDepth() {
+    ticking = false;
+    const w = window.innerWidth || 1280;
+    const sy = window.scrollY || 0;
+    const vh = window.innerHeight || 800;
+
+    // Scale parallax amplitude proportionally so mobile stays rich yet never clips
+    const amp = w < 576 ? 0.48 : (w < 992 ? 0.72 : 1);
+
+    depthEls.forEach(el => {
+      const speed = parseFloat(el.dataset.depth || '0');
+      const y = Math.round(sy * speed * amp * 10) / 10;
+      el.style.transform = `translate3d(0, ${y}px, 0)`;
+    });
+
+    if (showcaseShell && !interactingShell) {
+      const r = showcaseShell.getBoundingClientRect();
+      const center = r.top + r.height * 0.5;
+      const delta = Math.max(-1, Math.min(1, (center - vh * 0.5) / vh));
+      const tiltMax = w < 576 ? 4.2 : 5.5;
+      const rx = (delta * tiltMax).toFixed(2);
+      const sc = (1 - Math.abs(delta) * 0.035).toFixed(3);
+      showcaseShell.style.transform = `perspective(1200px) rotateX(${rx}deg) scale(${sc})`;
+    }
+
+    if (sections.length) {
+      const marker = sy + vh * 0.38;
+      let activeId = sections[0].id;
+      sections.forEach(sec => {
+        if (sec.offsetTop <= marker) activeId = sec.id;
+      });
+      railLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + activeId));
+    }
+  }
+
+  window.addEventListener('scroll', () => {
+    if (!ticking) {
+      ticking = true;
+      requestAnimationFrame(updateDepth);
+    }
+  }, { passive: true });
+  window.addEventListener('resize', () => {
+    if (!ticking) {
+      ticking = true;
+      requestAnimationFrame(updateDepth);
+    }
+  });
+  window.addEventListener('orientationchange', () => {
+    setTimeout(() => {
+      if (!ticking) {
+        ticking = true;
+        requestAnimationFrame(updateDepth);
+      }
+    }, 120);
+  });
+  updateDepth();
+})();
+</script>
 {% endblock %}
