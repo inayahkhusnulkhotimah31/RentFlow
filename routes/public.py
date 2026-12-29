@@ -68,7 +68,7 @@ def index():
         "total_bookings": int(stats_raw["total_bookings"] or 0),
     }
     return render_template(
-        "public/index.html",
+        "site/index.html",
         categories=categories,
         partner_stores=partner_stores,
         featured=featured,
@@ -101,7 +101,7 @@ def stores():
         """,
         params,
     )
-    return render_template("public/stores.html", stores=rows, search=search, btype=btype)
+    return render_template("site/stores.html", stores=rows, search=search, btype=btype)
 
 
 @public_bp.route("/catalog")
@@ -196,7 +196,7 @@ def catalog():
         )
 
     return render_template(
-        "public/catalog.html",
+        "site/catalog.html",
         products=products,
         categories=categories,
         active_store=active_store,
@@ -244,7 +244,7 @@ def product_detail(product_id: int):
     specs = parse_json_dict(product.get("specifications"))
     from datetime import date
     return render_template(
-        "public/product_detail.html",
+        "site/product_detail.html",
         product=product,
         related=related,
         specs=specs,
@@ -261,9 +261,9 @@ def pricing():
     for pl in plans:
         pl["features"] = parse_json_list(pl.get("features_json"))
     trial_days = int(get_platform_setting("trial_days", "14"))
-    return render_template("public/pricing.html", plans=plans, trial_days=trial_days)
+    return render_template("site/pricing.html", plans=plans, trial_days=trial_days)
 
 
 @public_bp.route("/about")
 def about():
-    return render_template("public/about.html")
+    return render_template("site/about.html")
