@@ -26,7 +26,7 @@
             <h6 class="fw-bold mb-2">Pembayaran</h6>
             {% if payment %}
               <p class="mb-1">Status: <span class="status-badge status-{{ payment.status }}">{{ payment.status|capitalize }}</span> · Jumlah: <strong>{{ payment.amount|rp }}</strong> ({{ payment.method }})</p>
-              {% if payment.proof_image %}<img src="{{ url_for('static', filename='uploads/payments/' ~ payment.proof_image) }}" style="max-height:140px;border-radius:8px;" class="mt-2">{% endif %}
+              {% if payment.proof_image %}<img src="{{ upload_url('payments', payment.proof_image) }}" style="max-height:140px;border-radius:8px;" class="mt-2">{% endif %}
             {% else %}<p class="mb-0" style="color:var(--gray-400);">Belum ada bukti pembayaran.</p>{% endif %}
           </div>
           <div class="rf-card p-4">

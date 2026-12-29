@@ -98,7 +98,7 @@
           <div class="col-sm-6 col-xl-4">
             <div class="product-card h-100">
               <div class="product-card-img-wrap">
-                <img class="product-card-img" src="{{ url_for('static', filename='uploads/products/' ~ p.thumbnail) if p.thumbnail else product_img(p.category_slug, loop.index0) }}" alt="{{ p.name }}" loading="lazy">
+                <img class="product-card-img" src="{{ upload_url('products', p.thumbnail) if p.thumbnail else product_img(p.category_slug, loop.index0) }}" alt="{{ p.name }}" loading="lazy">
                 {% if p.featured %}<span class="product-badge badge-amber">★ Unggulan</span>
                 {% elif not avail %}<span class="product-badge badge-danger">Stok Habis</span>{% endif %}
               </div>

@@ -16,7 +16,7 @@
     <div class="row g-4 g-lg-5">
       <div class="col-lg-6">
         <div class="rf-card overflow-hidden">
-          <img class="product-detail-img" src="{{ url_for('static', filename='uploads/products/' ~ product.thumbnail) if product.thumbnail else product_img(product.category_slug, product.id) }}" alt="{{ product.name }}">
+          <img class="product-detail-img" src="{{ upload_url('products', product.thumbnail) if product.thumbnail else product_img(product.category_slug, product.id) }}" alt="{{ product.name }}">
         </div>
       </div>
       <div class="col-lg-6">

@@ -43,7 +43,7 @@
                 <p class="mb-1">Status: <span class="status-badge status-{{ payment.status }}"><span class="dot"></span>{{ payment.status|capitalize }}</span></p>
                 <p class="mb-1">Jumlah: <strong>{{ payment.amount|rp }}</strong> · Metode: {{ payment.method }}</p>
                 {% if payment.proof_image %}
-                <img src="{{ url_for('static', filename='uploads/payments/' ~ payment.proof_image) }}" style="max-height:140px;border-radius:8px;" class="mt-2">
+                <img src="{{ upload_url('payments', payment.proof_image) }}" style="max-height:140px;border-radius:8px;" class="mt-2">
                 {% endif %}
               {% else %}
                 <p style="color:var(--gray-400);">Belum ada bukti pembayaran.</p>

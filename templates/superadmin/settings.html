@@ -40,7 +40,7 @@
               <input type="text" name="qris_nmid" class="rf-input" placeholder="Contoh: ID1020000000000" value="{{ cfg.get('qris_nmid','') }}">
             </div>
             <div class="col-md-7">
-              <label class="rf-label">Upload Gambar Kode QRIS (JPG/PNG/WEBP, max 5 MB)</label>
+              <label class="rf-label">Upload Gambar Kode QRIS (JPG/PNG/WEBP, max 4 MB)</label>
               <input type="file" name="qris_image" class="form-control" accept="image/jpeg,image/png,image/webp">
               <div style="font-size:.76rem;color:var(--gray-500);margin-top:.35rem;">Gambar ini akan ditampilkan kepada pemilik toko saat upgrade atau perpanjang paket di halaman Langganan.</div>
               {% if cfg.get('qris_image') %}
@@ -52,7 +52,7 @@
             <div class="col-md-5 text-center">
               {% if cfg.get('qris_image') %}
               <div class="p-2 border rounded bg-white d-inline-block">
-                <img src="{{ url_for('static', filename='uploads/qris/' ~ cfg.get('qris_image')) }}" alt="QRIS RentFlow" style="max-width:170px;max-height:170px;object-fit:contain;border-radius:6px;">
+                <img src="{{ upload_url('qris', cfg.get('qris_image')) }}" alt="QRIS RentFlow" style="max-width:170px;max-height:170px;object-fit:contain;border-radius:6px;">
               </div>
               <div style="font-size:.72rem;color:var(--gray-500);margin-top:.25rem;">QRIS Aktif</div>
               {% else %}

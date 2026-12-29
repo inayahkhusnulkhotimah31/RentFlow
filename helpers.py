@@ -13,6 +13,7 @@ from datetime import datetime, timedelta, date
 from functools import wraps
 from pathlib import Path
 from typing import Any
+from urllib import error as urlerror, request as urlrequest
 
 from flask import flash, g, redirect, request, session, url_for
 from werkzeug.security import check_password_hash, generate_password_hash
@@ -624,7 +625,60 @@ def register_tenant(data: dict[str, Any]) -> dict[str, Any]:
         return {"success": False, "message": f"Gagal mendaftarkan toko: {exc}"}
 
 
-# ---------- Safe Image Upload ----------
+# ---------- Safe Image Upload (Supabase Storage + local fallback) ----------
+
+_MIME_BY_EXT = {
+    "jpg": "image/jpeg",
+    "png": "image/png",
+    "webp": "image/webp",
+}
+
+
+def upload_url(subfolder: str, filename: str | None) -> str:
+    """Bangun URL gambar: langsung pakai URL penuh jika dari Supabase Storage, selain itu static lokal."""
+    val = (filename or "").strip()
+    if not val:
+        return ""
+    if val.startswith(("http://", "https://")):
+        return val
+    return url_for("static", filename=f"uploads/{subfolder}/{val}")
+
+
+def _upload_to_supabase_storage(data: bytes, subfolder: str, filename: str, ext: str) -> tuple[bool, str]:
+    supabase_url = _cfg.SUPABASE_URL
+    service_key = _cfg.SUPABASE_SERVICE_ROLE_KEY
+    bucket = _cfg.SUPABASE_STORAGE_BUCKET
+    object_path = f"{subfolder.strip('/')}/{filename}"
+    endpoint = f"{supabase_url}/storage/v1/object/{bucket}/{object_path}"
+
+    req = urlrequest.Request(
+        endpoint,
+        data=data,
+        method="POST",
+        headers={
+            "Authorization": f"Bearer {service_key}",
+            "apikey": service_key,
+            "Content-Type": _MIME_BY_EXT.get(ext, "application/octet-stream"),
+            "x-upsert": "true",
+        },
+    )
+    try:
+        with urlrequest.urlopen(req, timeout=20) as resp:
+            if resp.status not in (200, 201):
+                return False, f"Upload ke Supabase Storage gagal (HTTP {resp.status})."
+    except urlerror.HTTPError as exc:
+        detail = ""
+        try:
+            detail = exc.read().decode("utf-8", errors="ignore")[:180]
+        except Exception:
+            pass
+        return False, f"Upload ke Supabase Storage gagal (HTTP {exc.code}). {detail}".strip()
+    except Exception as exc:
+        return False, f"Gagal terhubung ke Supabase Storage: {exc}"
+
+    public_url = f"{supabase_url}/storage/v1/object/public/{bucket}/{object_path}"
+    return True, public_url
+
 
 def save_image_upload(file_storage, subfolder: str, prefix: str = "img") -> tuple[bool, str]:
     if not file_storage or not file_storage.filename:
@@ -643,10 +697,32 @@ def save_image_upload(file_storage, subfolder: str, prefix: str = "img") -> tupl
     if not ext:
         return False, "File harus berupa gambar JPG, PNG, atau WEBP."
 
-    dest_dir = Path(_cfg.UPLOAD_FOLDER) / subfolder
-    dest_dir.mkdir(parents=True, exist_ok=True)
+    raw_bytes = file_storage.stream.read()
+    if not raw_bytes:
+        return False, "File gambar kosong."
+    if len(raw_bytes) > _cfg.MAX_CONTENT_LENGTH:
+        max_mb = max(1, _cfg.MAX_CONTENT_LENGTH // (1024 * 1024))
+        return False, f"Ukuran gambar melebihi batas {max_mb} MB."
+
     filename = f"{prefix}_{int(datetime.now().timestamp())}_{secrets.token_hex(6)}.{ext}"
-    file_storage.save(str(dest_dir / filename))
+
+    # Prioritaskan Supabase Storage bila sudah dikonfigurasi (wajib di Vercel)
+    if _cfg.has_supabase_storage:
+        return _upload_to_supabase_storage(raw_bytes, subfolder, filename, ext)
+
+    # Jika di Vercel tanpa Supabase Storage, jangan biarkan crash OSError read-only filesystem
+    if _cfg.IS_VERCEL:
+        return False, (
+            "Penyimpanan upload belum dikonfigurasi di Vercel. "
+            "Set SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, dan SUPABASE_STORAGE_BUCKET di Environment Variables."
+        )
+
+    try:
+        dest_dir = Path(_cfg.UPLOAD_FOLDER) / subfolder
+        dest_dir.mkdir(parents=True, exist_ok=True)
+        (dest_dir / filename).write_bytes(raw_bytes)
+    except OSError as exc:
+        return False, f"Gagal menyimpan gambar: {exc}"
     return True, filename
 
 

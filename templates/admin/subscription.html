@@ -68,8 +68,8 @@
                     {% if platform_qris.nmid %}<div style="font-size:.72rem;color:var(--gray-500);">NMID: {{ platform_qris.nmid }}</div>{% endif %}
                   </div>
                   {% if platform_qris.image %}
-                  <a href="{{ url_for('static', filename='uploads/qris/' ~ platform_qris.image) }}" target="_blank" title="Klik untuk memperbesar QRIS">
-                    <img src="{{ url_for('static', filename='uploads/qris/' ~ platform_qris.image) }}" alt="QRIS RentFlow" style="max-width:220px;width:100%;border-radius:10px;border:1px solid var(--gray-200);background:#fff;padding:6px;">
+                  <a href="{{ upload_url('qris', platform_qris.image) }}" target="_blank" title="Klik untuk memperbesar QRIS">
+                    <img src="{{ upload_url('qris', platform_qris.image) }}" alt="QRIS RentFlow" style="max-width:220px;width:100%;border-radius:10px;border:1px solid var(--gray-200);background:#fff;padding:6px;">
                   </a>
                   <div style="font-size:.74rem;color:var(--gray-500);margin-top:.45rem;">Scan menggunakan BCA, BRI, Mandiri, BNI, GoPay, OVO, DANA, ShopeePay, dll.</div>
                   {% else %}
@@ -82,7 +82,7 @@
               </div>
 
               <div class="mb-3" id="proofGroup">
-                <label class="rf-label">Bukti Pembayaran QRIS (JPG/PNG/WEBP, max 5 MB)</label>
+                <label class="rf-label">Bukti Pembayaran QRIS (JPG/PNG/WEBP, max 4 MB)</label>
                 <input type="file" name="proof_image" id="proofInput" class="form-control" accept="image/jpeg,image/png,image/webp">
               </div>
 
