@@ -257,8 +257,12 @@ def product_create():
             price_6h = float(raw_p6) if raw_p6 else 0.0
             raw_p12 = re.sub(r"[^0-9.]", "", request.form.get("price_12h", "0"))
             price_12h = float(raw_p12) if raw_p12 else 0.0
-            stock = max(0, request.form.get("stock", type=int) or 0)
-            maint_stock = max(0, min(stock, request.form.get("maintenance_stock", type=int) or 0))
+            raw_stock = request.form.get("stock", "").strip()
+            stock_digits = re.sub(r"[^0-9]", "", raw_stock.split(".")[0].split(",")[0])
+            stock = int(stock_digits) if stock_digits else 0
+            raw_mstk = request.form.get("maintenance_stock", "").strip()
+            mstk_digits = re.sub(r"[^0-9]", "", raw_mstk.split(".")[0].split(",")[0])
+            maint_stock = max(0, min(stock, int(mstk_digits) if mstk_digits else 0))
             checklist_tpl = request.form.get("checklist_template", "").strip()
             condition = request.form.get("condition", "good")
             featured = bool(request.form.get("featured"))
@@ -340,8 +344,12 @@ def product_edit(product_id: int):
             price_6h = float(raw_p6) if raw_p6 else 0.0
             raw_p12 = re.sub(r"[^0-9.]", "", request.form.get("price_12h", "0"))
             price_12h = float(raw_p12) if raw_p12 else 0.0
-            stock = max(0, request.form.get("stock", type=int) or 0)
-            maint_stock = max(0, min(stock, request.form.get("maintenance_stock", type=int) or 0))
+            raw_stock = request.form.get("stock", "").strip()
+            stock_digits = re.sub(r"[^0-9]", "", raw_stock.split(".")[0].split(",")[0])
+            stock = int(stock_digits) if stock_digits else 0
+            raw_mstk = request.form.get("maintenance_stock", "").strip()
+            mstk_digits = re.sub(r"[^0-9]", "", raw_mstk.split(".")[0].split(",")[0])
+            maint_stock = max(0, min(stock, int(mstk_digits) if mstk_digits else 0))
             checklist_tpl = request.form.get("checklist_template", "").strip()
             condition = request.form.get("condition", "good")
             featured = bool(request.form.get("featured"))

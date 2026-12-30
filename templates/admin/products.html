@@ -17,7 +17,7 @@
         <form method="GET" class="row g-2 align-items-end">
           <div class="col-md-5"><input type="text" name="search" class="rf-input" placeholder="Nama atau kode produk..." value="{{ search }}"></div>
           <div class="col-md-4"><select name="category" class="rf-input" style="padding:.7rem 1rem;"><option value="">Semua Kategori</option>{% for c in categories %}<option value="{{ c.slug }}" {{ 'selected' if cat_slug == c.slug }}>{{ c.name }}</option>{% endfor %}</select></div>
-          <div class="col-md-3"><button type="submit" class="btn-rf-primary w-100" style="padding:.7rem;">Filter</button></div>
+          <div class="col-md-3"><button type="submit" class="btn-rf-primary w-100 justify-content-center" style="padding:.7rem;">Filter</button></div>
         </form>
       </div>
       <div class="rf-card">

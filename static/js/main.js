@@ -678,6 +678,18 @@ window.RentFlowCharts = {
 })();
 
 // ============================================================
+// PREVENT ACCIDENTAL SCROLL-WHEEL CHANGES ON NUMBER INPUTS
+// ============================================================
+(function() {
+  document.addEventListener('wheel', () => {
+    const el = document.activeElement;
+    if (el && el.tagName === 'INPUT' && el.type === 'number') {
+      el.blur();
+    }
+  }, { passive: true });
+})();
+
+// ============================================================
 // FLOATING BACK-TO-TOP BUTTON
 // ============================================================
 (function() {
