@@ -2,25 +2,52 @@
 {% set page_title = 'Daftar Pelanggan' %}
 {% block body %}
 <div class="auth-wrapper">
-  <div class="container">
-    <div class="row justify-content-center align-items-center min-vh-100 py-5">
-      <div class="col-lg-5 col-md-8">
-        <div class="auth-card">
-          <div class="d-lg-none text-center mb-3">
+  <div class="container py-3">
+    <div class="row justify-content-center align-items-center min-vh-100">
+      <div class="col-lg-4 d-none d-lg-flex flex-column text-white pe-4">
+        <a href="{{ url_for('public.index') }}" class="navbar-brand mb-4" style="font-size:1.55rem;">
+          <div class="brand-icon"><i class="bi bi-camera2"></i></div>Rent<span>Flow</span>
+        </a>
+        <h2 style="font-size:1.85rem;font-weight:800;margin-bottom:.85rem;color:#FFFFFF;">Mulai Sewa Alat<br>Lebih Praktis</h2>
+        <p style="color:rgba(255,255,255,.86);line-height:1.7;font-size:.92rem;">Buat akun pelanggan untuk cek jadwal real-time, kunci unit tanpa bentrok, dan pantau status booking dalam satu tempat.</p>
+      </div>
+      <div class="col-lg-6 col-md-9">
+        <div class="auth-card auth-card-compact">
+          <div class="d-lg-none text-center mb-2">
             <a href="{{ url_for('public.index') }}" class="navbar-brand justify-content-center" style="color:var(--navy) !important;"><div class="brand-icon"><i class="bi bi-camera2"></i></div>Rent<span>Flow</span></a>
           </div>
           <h2 class="auth-title">Buat Akun Pelanggan</h2>
           <p class="auth-subtitle">Sudah punya akun? <a href="{{ url_for('auth.login') }}">Masuk</a> · Punya bisnis rental? <a href="{{ url_for('auth.register_tenant_view') }}">Buka Toko</a></p>
-          {% if errors %}<div class="alert alert-danger">{% for e in errors %}{{ e }}<br>{% endfor %}</div>{% endif %}
+          {% if errors %}<div class="alert alert-danger py-2 px-3" style="font-size:.86rem;">{% for e in errors %}{{ e }}<br>{% endfor %}</div>{% endif %}
           <form method="POST">
             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-            <div class="mb-3"><label class="rf-label">Nama Lengkap</label><input type="text" name="name" class="rf-input" required value="{{ request.form.get('name','') }}"></div>
-            <div class="mb-3"><label class="rf-label">Email</label><input type="email" name="email" class="rf-input" required value="{{ request.form.get('email','') }}"></div>
-            <div class="mb-3"><label class="rf-label">Nomor Telepon</label><input type="tel" name="phone" class="rf-input" required value="{{ request.form.get('phone','') }}"></div>
-            <div class="mb-3"><label class="rf-label">Alamat</label><textarea name="address" class="rf-input" rows="2">{{ request.form.get('address','') }}</textarea></div>
-            <div class="mb-3"><label class="rf-label">Password</label><input type="password" name="password" class="rf-input" required placeholder="Min. 8 karakter"></div>
-            <div class="mb-4"><label class="rf-label">Konfirmasi Password</label><input type="password" name="confirm_password" class="rf-input" required></div>
-            <button type="submit" class="btn-rf-primary w-100"><i class="bi bi-person-plus"></i> Buat Akun</button>
+            <div class="row g-2">
+              <div class="col-md-6">
+                <label class="rf-label">Nama Lengkap</label>
+                <input type="text" name="name" class="rf-input" required placeholder="Nama Anda" value="{{ request.form.get('name','') }}">
+              </div>
+              <div class="col-md-6">
+                <label class="rf-label">Nomor Telepon</label>
+                <input type="tel" name="phone" class="rf-input" required placeholder="08xxxxxxxxxx" value="{{ request.form.get('phone','') }}">
+              </div>
+              <div class="col-12">
+                <label class="rf-label">Email</label>
+                <input type="email" name="email" class="rf-input" required placeholder="nama@email.com" value="{{ request.form.get('email','') }}">
+              </div>
+              <div class="col-12">
+                <label class="rf-label">Alamat</label>
+                <textarea name="address" class="rf-input" rows="2" placeholder="Alamat lengkap (opsional)" style="min-height:62px;">{{ request.form.get('address','') }}</textarea>
+              </div>
+              <div class="col-md-6">
+                <label class="rf-label">Password</label>
+                <input type="password" name="password" class="rf-input" required placeholder="Min. 8 karakter">
+              </div>
+              <div class="col-md-6">
+                <label class="rf-label">Konfirmasi Password</label>
+                <input type="password" name="confirm_password" class="rf-input" required placeholder="Ulangi password">
+              </div>
+            </div>
+            <button type="submit" class="btn-rf-primary w-100 mt-3"><i class="bi bi-person-plus"></i> Buat Akun</button>
           </form>
         </div>
       </div>

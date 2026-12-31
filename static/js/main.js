@@ -690,6 +690,43 @@ window.RentFlowCharts = {
 })();
 
 // ============================================================
+// UNIVERSAL PASSWORD SHOW/HIDE TOGGLE
+// ============================================================
+(function() {
+  function initPasswordToggles(root = document) {
+    root.querySelectorAll('input[type="password"]').forEach((input) => {
+      if (input.dataset.rfPwReady === '1') return;
+      input.dataset.rfPwReady = '1';
+
+      const wrap = document.createElement('div');
+      wrap.className = 'rf-password-wrap';
+      input.parentNode.insertBefore(wrap, input);
+      wrap.appendChild(input);
+
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'rf-password-toggle';
+      btn.setAttribute('aria-label', 'Tampilkan password');
+      btn.setAttribute('title', 'Tampilkan password');
+      btn.innerHTML = '<i class="bi bi-eye"></i>';
+
+      btn.addEventListener('click', () => {
+        const show = input.type === 'password';
+        input.type = show ? 'text' : 'password';
+        btn.setAttribute('aria-label', show ? 'Sembunyikan password' : 'Tampilkan password');
+        btn.setAttribute('title', show ? 'Sembunyikan password' : 'Tampilkan password');
+        btn.innerHTML = show ? '<i class="bi bi-eye-slash"></i>' : '<i class="bi bi-eye"></i>';
+      });
+
+      wrap.appendChild(btn);
+    });
+  }
+
+  initPasswordToggles();
+  window.rfInitPasswordToggles = initPasswordToggles;
+})();
+
+// ============================================================
 // FLOATING BACK-TO-TOP BUTTON
 // ============================================================
 (function() {
