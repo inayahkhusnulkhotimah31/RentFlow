@@ -7,50 +7,127 @@
     <header class="customer-topbar">
       <div class="d-flex align-items-center gap-2 gap-sm-3 flex-grow-1" style="min-width:0;">
         <button id="sidebarToggle" type="button" class="btn btn-sm btn-outline-secondary d-lg-none sidebar-toggle-btn" aria-label="Menu"><i class="bi bi-list fs-5"></i></button>
-        <div style="min-width:0;"><h1 class="admin-page-title">Buat Booking Baru</h1><div class="admin-page-subtitle"><i class="bi bi-shop"></i> {{ product.tenant_name }}</div></div>
+        <div style="min-width:0;">
+          <h1 class="admin-page-title">Buat Booking Baru</h1>
+          <div class="admin-page-subtitle"><i class="bi bi-shop"></i> {{ product.tenant_name }} · <a href="{{ url_for('public.product_detail', product_id=product.id) }}" class="text-decoration-none" style="color:var(--primary);font-weight:600;">← Kembali ke Detail Alat</a></div>
+        </div>
       </div>
     </header>
-    <div class="customer-content" style="max-width:760px;">
-      {% if errors %}<div class="alert alert-danger">{% for e in errors %}{{ e }}<br>{% endfor %}</div>{% endif %}
-      <form method="POST" class="rf-card p-4">
+    <div class="customer-content" style="max-width:1140px;">
+      {% if errors %}<div class="alert alert-danger py-2 px-3 rounded-3" style="font-size:.86rem;">{% for e in errors %}{{ e }}<br>{% endfor %}</div>{% endif %}
+      <form method="POST">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <input type="hidden" name="product_id" value="{{ product.id }}">
-        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3 pb-3 border-bottom">
-          <div>
-            <h4 style="font-weight:800;color:var(--navy);margin:0;">{{ product.name }}</h4>
-            <div style="font-size:.82rem;color:var(--gray-500);">{{ product.category_name }} · Stok total: {{ product.stock }}</div>
-          </div>
-          <div style="font-weight:800;color:var(--blue);font-size:1.15rem;">{{ product.price_per_day|rp }} / hari</div>
-        </div>
-        <div class="row g-3 mb-3">
-          <div class="col-12 col-sm-6">
-            <label class="rf-label">Durasi Sewa Fleksibel</label>
-            <select name="duration_type" id="custDuration" class="rf-input" style="padding:.68rem .9rem;">
-              {% for k, v in duration_labels.items() %}<option value="{{ k }}" {{ 'selected' if duration_type == k }}>{{ v }}</option>{% endfor %}
-            </select>
-          </div>
-          <div class="col-12 col-sm-6"><label class="rf-label">Jumlah Unit</label><input type="number" name="quantity" id="custQty" class="rf-input" min="1" max="{{ [1, (product.stock - (product.maintenance_stock or 0))]|max }}" value="{{ qty }}"></div>
-          <div class="col-12 col-sm-4"><label class="rf-label">Tanggal Mulai</label><input type="date" name="start_date" id="custStart" class="rf-input" required min="{{ today }}" value="{{ start_date or today }}"></div>
-          <div class="col-12 col-sm-4"><label class="rf-label">Jam Mulai</label><input type="time" name="start_time" class="rf-input" required value="{{ start_time or '09:00' }}"></div>
-          <div class="col-12 col-sm-4" id="custEndWrap"><label class="rf-label">Tgl Selesai (Harian)</label><input type="date" name="end_date" id="custEnd" class="rf-input" min="{{ today }}" value="{{ end_date or today }}"></div>
-        </div>
-        <div class="p-3 rounded mb-3" style="background:var(--gray-50);">
-          <label class="d-flex gap-2 align-items-center mb-2"><input type="checkbox" name="need_delivery" id="custDelivery" value="1"> <strong>Antar ke Lokasi (+ Ongkir {{ default_delivery|rp }})</strong></label>
-          <input type="text" name="delivery_address" class="rf-input" placeholder="Alamat pengantaran (opsional)">
-        </div>
-        <div class="mb-3"><label class="rf-label">Catatan Tambahan (opsional)</label><textarea name="notes" class="rf-input" rows="2" placeholder="Kebutuhan khusus atau jam pengambilan...">{{ request.form.get('notes','') }}</textarea></div>
+        <div class="row g-3 g-lg-4 align-items-start">
 
-        <div class="p-3 rounded-3 mb-3" style="background:var(--gray-50);border:1px solid var(--gray-200);" id="custEstimateBox">
-          <div class="d-flex justify-content-between mb-1" style="font-size:.86rem;"><span style="color:var(--gray-500);">Subtotal Sewa (<span id="estDurLabel">1 hari</span> × <span id="estQtyLabel">1</span>)</span><strong id="estSubtotal">Rp 0</strong></div>
-          <div class="d-flex justify-content-between mb-1" style="font-size:.86rem;"><span style="color:var(--gray-500);">Biaya Antar (Ongkir)</span><strong id="estDelivery">Rp 0</strong></div>
-          <div class="d-flex justify-content-between mb-2" style="font-size:.86rem;"><span style="color:var(--gray-500);">Deposit Jaminan ({{ deposit_pct|int }}%)</span><strong id="estDeposit">Rp 0</strong></div>
-          <div class="booking-total d-flex justify-content-between align-items-center flex-wrap gap-2">
-            <span class="total-label mb-0">Estimasi Total Bayar</span>
-            <span class="total-amount" id="estTotal" style="font-size:1.45rem;">Rp 0</span>
+          <!-- LEFT: COMPACT BOOKING FORM -->
+          <div class="col-lg-7">
+            <div class="rf-card p-3 p-md-4">
+              <div class="d-flex align-items-center justify-content-between gap-2 mb-3 pb-2 border-bottom">
+                <span style="font-weight:800;color:var(--navy);font-size:1rem;"><i class="bi bi-calendar2-check me-2" style="color:var(--primary);"></i>Detail Jadwal Sewa</span>
+                <span class="badge rounded-pill" style="background:#D7F3F6;color:#14233C;font-weight:700;font-size:.74rem;padding:.38rem .72rem;">Anti Double-Booking</span>
+              </div>
+
+              <div class="row g-3">
+                <div class="col-12 col-sm-7">
+                  <label class="rf-label">Durasi Sewa Fleksibel</label>
+                  <select name="duration_type" id="custDuration" class="rf-input" style="padding:.58rem .85rem;height:44px;">
+                    {% for k, v in duration_labels.items() %}<option value="{{ k }}" {{ 'selected' if duration_type == k }}>{{ v }}</option>{% endfor %}
+                  </select>
+                </div>
+                <div class="col-12 col-sm-5">
+                  <label class="rf-label">Jumlah Unit</label>
+                  <input type="number" name="quantity" id="custQty" class="rf-input" style="padding:.58rem .85rem;height:44px;" min="1" max="{{ [1, (product.stock - (product.maintenance_stock or 0))]|max }}" value="{{ qty }}">
+                </div>
+
+                <div class="col-12 col-sm-6" id="custStartCol">
+                  <label class="rf-label">Tanggal Mulai</label>
+                  <input type="date" name="start_date" id="custStart" class="rf-input" style="padding:.55rem .8rem;height:44px;" required min="{{ today }}" value="{{ start_date or today }}">
+                </div>
+                <div class="col-12 col-sm-6" id="custTimeCol">
+                  <label class="rf-label">Jam Mulai</label>
+                  <input type="time" name="start_time" id="custStartTime" class="rf-input" style="padding:.55rem .8rem;height:44px;" required value="{{ start_time or '09:00' }}">
+                </div>
+                <div class="col-12 col-sm-4 d-none" id="custEndWrap">
+                  <label class="rf-label">Tanggal Selesai</label>
+                  <input type="date" name="end_date" id="custEnd" class="rf-input" style="padding:.55rem .8rem;height:44px;" min="{{ today }}" value="{{ end_date or today }}">
+                </div>
+              </div>
+
+              <!-- Auto-calculated return schedule hint -->
+              <div id="custReturnHint" class="d-flex align-items-center gap-2 mt-3 px-3 py-2 rounded-3" style="background:#F0FAF9;border:1px solid #CBEBE8;font-size:.82rem;color:#145653;">
+                <i class="bi bi-clock-history"></i>
+                <span>Perkiraan selesai otomatis: <strong id="custReturnText">-</strong></span>
+              </div>
+
+              <!-- Delivery Option -->
+              <div class="mt-3 p-3 rounded-3" style="background:var(--gray-50);border:1px solid var(--gray-200);">
+                <label class="d-flex justify-content-between align-items-center gap-2 mb-0" style="font-size:.88rem;cursor:pointer;">
+                  <span class="d-flex align-items-center gap-2">
+                    <input type="checkbox" name="need_delivery" id="custDelivery" value="1" class="form-check-input mt-0">
+                    <strong style="color:var(--navy);">Antar ke Lokasi</strong>
+                  </span>
+                  <span class="badge rounded-pill" style="background:#FFF3C4;color:#8A6500;font-weight:700;font-size:.75rem;">+ {{ default_delivery|rp }}</span>
+                </label>
+                <div id="custAddrWrap" class="mt-2 d-none">
+                  <input type="text" name="delivery_address" id="custDeliveryAddr" class="rf-input" style="padding:.55rem .85rem;font-size:.88rem;background:#fff;" placeholder="Masukkan alamat lengkap pengantaran">
+                </div>
+              </div>
+
+              <!-- Notes -->
+              <div class="mt-3">
+                <label class="rf-label">Catatan Tambahan <span style="font-weight:400;color:var(--gray-400);">(opsional)</span></label>
+                <textarea name="notes" class="rf-input" rows="2" style="padding:.55rem .85rem;font-size:.88rem;min-height:58px;" placeholder="Kebutuhan khusus, kontak di lokasi, atau request jam pengambilan...">{{ request.form.get('notes','') }}</textarea>
+              </div>
+            </div>
           </div>
-          <div style="font-size:.75rem;color:var(--gray-500);margin-top:.5rem;"><i class="bi bi-lock-fill text-blue me-1"></i>Jadwal otomatis dikunci saat booking disimpan.</div>
+
+          <!-- RIGHT: CLEAN FIGCRAFT STICKY SUMMARY -->
+          <div class="col-lg-5">
+            <div class="rf-card p-3 p-md-4" id="custEstimateBox" style="position:sticky;top:24px;border:1px solid #E4ECEF;">
+              <!-- Product Mini Card -->
+              <div class="d-flex align-items-center gap-3 pb-3 mb-3 border-bottom">
+                <img src="{{ upload_url('products', product.thumbnail) if product.thumbnail else product_img(product.category_slug, product.id) }}" alt="{{ product.name }}" style="width:68px;height:68px;object-fit:cover;border-radius:14px;border:1px solid var(--gray-200);flex-shrink:0;">
+                <div style="min-width:0;">
+                  <div style="font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--primary);">{{ product.category_name }}</div>
+                  <div style="font-weight:800;color:var(--navy);font-size:.98rem;line-height:1.25;">{{ product.name }}</div>
+                  <div id="bookingHeaderPrice" style="font-size:.82rem;color:var(--gray-500);margin-top:.2rem;font-variant-numeric:tabular-nums;">{{ product.price_per_day|rp }} / hari · Stok siap: {{ [0, (product.stock - (product.maintenance_stock or 0))]|max }}</div>
+                </div>
+              </div>
+
+              <h6 style="font-weight:800;color:var(--navy);font-size:.9rem;margin-bottom:.75rem;">Ringkasan Pembayaran</h6>
+              <div class="d-flex justify-content-between mb-2" style="font-size:.87rem;">
+                <span style="color:var(--gray-500);">Subtotal (<span id="estDurLabel">1 hari</span> × <span id="estQtyLabel">1 unit</span>)</span>
+                <strong id="estSubtotal" style="color:var(--navy);font-variant-numeric:tabular-nums;">Rp 0</strong>
+              </div>
+              <div class="d-flex justify-content-between mb-2" style="font-size:.87rem;">
+                <span style="color:var(--gray-500);">Biaya Antar (Ongkir)</span>
+                <strong id="estDelivery" style="color:var(--navy);font-variant-numeric:tabular-nums;">Rp 0</strong>
+              </div>
+              <div class="d-flex justify-content-between mb-3" style="font-size:.87rem;">
+                <span style="color:var(--gray-500);">Deposit Jaminan ({{ deposit_pct|int }}%)</span>
+                <strong id="estDeposit" style="color:var(--navy);font-variant-numeric:tabular-nums;">Rp 0</strong>
+              </div>
+
+              <!-- Light airy FigCraft Total Box -->
+              <div class="d-flex justify-content-between align-items-center gap-2 px-3 py-3 rounded-4 mb-3" style="background:linear-gradient(135deg,#E7F7F6 0%,#D7F3F6 100%);border:1px solid #BCE5E3;">
+                <div>
+                  <div style="font-size:.76rem;font-weight:700;color:#165C59;">Estimasi Total Bayar</div>
+                  <div style="font-size:.7rem;color:#397673;">Termasuk deposit yang dikembalikan</div>
+                </div>
+                <span id="estTotal" style="font-size:1.42rem;font-weight:800;color:#14233C;font-family:'Plus Jakarta Sans',sans-serif;font-variant-numeric:tabular-nums;">Rp 0</span>
+              </div>
+
+              <button type="submit" class="btn-rf-primary w-100 justify-content-center" style="border-radius:999px;padding:.8rem 1.2rem;font-size:.94rem;">
+                <i class="bi bi-check-circle-fill"></i> Konfirmasi Booking
+              </button>
+              <div style="font-size:.74rem;color:var(--gray-500);margin-top:.7rem;text-align:center;">
+                <i class="bi bi-shield-check me-1" style="color:var(--primary);"></i>Jadwal otomatis terkunci &amp; aman dari bentrok.
+              </div>
+            </div>
+          </div>
+
         </div>
-        <button type="submit" class="btn-rf-primary w-100 justify-content-center" style="border-radius:999px;padding:.85rem;"><i class="bi bi-check-lg"></i> Konfirmasi Booking</button>
       </form>
     </div>
   </main>
@@ -64,30 +141,83 @@
   const p6  = {{ (product.price_6h or 0)|float }};
   const defDelivery = {{ (default_delivery or 0)|float }};
   const depPct = {{ (deposit_pct or 0)|float }};
+  const readyStock = {{ [0, (product.stock - (product.maintenance_stock or 0))]|max }};
   const rp = n => 'Rp ' + Math.round(n || 0).toLocaleString('id-ID');
 
   const dEl = document.getElementById('custDuration');
   const qEl = document.getElementById('custQty');
   const sEl = document.getElementById('custStart');
+  const tEl = document.getElementById('custStartTime');
   const eEl = document.getElementById('custEnd');
+  const sCol = document.getElementById('custStartCol');
+  const tCol = document.getElementById('custTimeCol');
   const eWrap = document.getElementById('custEndWrap');
   const delEl = document.getElementById('custDelivery');
+  const addrWrap = document.getElementById('custAddrWrap');
+  const addrEl = document.getElementById('custDeliveryAddr');
+  const retText = document.getElementById('custReturnText');
+
+  const MONTHS = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+  function fmtDateTime(dt){
+    const dd = String(dt.getDate()).padStart(2,'0');
+    const mm = MONTHS[dt.getMonth()];
+    const yy = dt.getFullYear();
+    const hh = String(dt.getHours()).padStart(2,'0');
+    const mi = String(dt.getMinutes()).padStart(2,'0');
+    return `${dd} ${mm} ${yy} · ${hh}:${mi}`;
+  }
 
   function calc(){
     const dt = dEl.value;
     const qty = Math.max(1, parseInt(qEl.value || '1', 10));
     const isDaily = dt === 'daily';
-    if (eWrap) eWrap.style.opacity = isDaily ? '1' : '.55';
+
+    // Toggle columns cleanly: 2 fields for hourly/24h, 3 fields for multi-day
+    if (sCol && tCol && eWrap) {
+      sCol.className = isDaily ? 'col-12 col-sm-4' : 'col-12 col-sm-6';
+      tCol.className = isDaily ? 'col-12 col-sm-4' : 'col-12 col-sm-6';
+      eWrap.classList.toggle('d-none', !isDaily);
+    }
+
+    // Delivery address visibility
+    if (addrWrap && addrEl) {
+      addrWrap.classList.toggle('d-none', !delEl.checked);
+      addrEl.disabled = !delEl.checked;
+    }
+
     let days = 1;
     if (isDaily && sEl.value && eEl.value) {
       const ds = Math.floor((new Date(eEl.value) - new Date(sEl.value)) / 86400000) + 1;
       days = Math.max(1, isNaN(ds) ? 1 : ds);
     }
+
     let unit = p24;
     let label = '24 Jam';
-    if (dt === '6h') { unit = p6 > 0 ? p6 : Math.round((p24 * 0.45) / 1000) * 1000; label = '6 Jam'; }
-    else if (dt === '12h') { unit = p12 > 0 ? p12 : Math.round((p24 * 0.7) / 1000) * 1000; label = '12 Jam'; }
-    else if (isDaily) { unit = p24 * days; label = days + ' hari'; }
+    let hdrUnit = '/ 24 jam';
+    let addHours = 24;
+    if (dt === '6h') { unit = p6 > 0 ? p6 : Math.round((p24 * 0.45) / 1000) * 1000; label = '6 Jam'; hdrUnit = '/ 6 jam'; addHours = 6; }
+    else if (dt === '12h') { unit = p12 > 0 ? p12 : Math.round((p24 * 0.7) / 1000) * 1000; label = '12 Jam'; hdrUnit = '/ 12 jam'; addHours = 12; }
+    else if (isDaily) { unit = p24 * days; label = days + ' hari'; hdrUnit = '/ hari'; }
+
+    // Return time hint
+    if (retText && sEl.value) {
+      const tm = (tEl?.value || '09:00').split(':');
+      const hh = parseInt(tm[0] || '9', 10);
+      const mi = parseInt(tm[1] || '0', 10);
+      if (isDaily && eEl.value) {
+        const endDt = new Date(eEl.value + 'T00:00:00');
+        endDt.setHours(hh, mi, 0, 0);
+        retText.textContent = fmtDateTime(endDt);
+      } else {
+        const startDt = new Date(sEl.value + 'T00:00:00');
+        startDt.setHours(hh, mi, 0, 0);
+        startDt.setHours(startDt.getHours() + addHours);
+        retText.textContent = fmtDateTime(startDt);
+      }
+    }
+
+    const hdrEl = document.getElementById('bookingHeaderPrice');
+    if (hdrEl) hdrEl.textContent = `${rp(isDaily ? p24 : unit)} ${hdrUnit} · Stok siap: ${readyStock}`;
 
     const sub = unit * qty;
     const del = delEl.checked ? defDelivery : 0;
@@ -99,13 +229,16 @@
     document.getElementById('estDeposit').textContent = rp(dep);
     document.getElementById('estTotal').textContent = rp(sub + del + dep);
   }
+
   sEl?.addEventListener('change', () => {
     if (eEl && (!eEl.value || eEl.value < sEl.value)) eEl.value = sEl.value;
     if (eEl) eEl.min = sEl.value;
     calc();
   });
-  [dEl, qEl, eEl, delEl].forEach(el => el?.addEventListener('input', calc));
-  [dEl, qEl, eEl, delEl].forEach(el => el?.addEventListener('change', calc));
+  [dEl, qEl, tEl, eEl, delEl].forEach(el => {
+    el?.addEventListener('input', calc);
+    el?.addEventListener('change', calc);
+  });
   calc();
 })();
 </script>
