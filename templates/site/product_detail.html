@@ -29,13 +29,17 @@
           <span class="condition-dot condition-{{ product.condition }}"></span> {{ condition_labels.get(product.condition, 'Baik') }} · Kode: <strong>{{ product.code }}</strong>
         </div>
         <div class="d-flex align-items-baseline gap-2 mb-2">
-          <span style="font-size:2rem;font-weight:800;color:var(--blue);font-family:'Plus Jakarta Sans',sans-serif;">{{ product.price_per_day|rp }}</span>
-          <span style="color:var(--gray-400);">/ hari</span>
+          <span id="detailMainPrice" style="font-size:2rem;font-weight:800;color:var(--blue);font-family:'Plus Jakarta Sans',sans-serif;font-variant-numeric:tabular-nums;">{{ product.price_per_day|rp }}</span>
+          <span id="detailMainUnit" style="color:var(--gray-400);">/ hari</span>
         </div>
-        <div class="d-flex flex-wrap gap-2 mb-3">
-          {% if product.price_6h %}<span class="badge bg-light text-dark border p-2">6 Jam: <strong>{{ product.price_6h|rp }}</strong></span>{% endif %}
-          {% if product.price_12h %}<span class="badge bg-light text-dark border p-2">12 Jam: <strong>{{ product.price_12h|rp }}</strong></span>{% endif %}
-          <span class="badge bg-success-subtle text-success border border-success-subtle p-2">24 Jam: <strong>{{ product.price_per_day|rp }}</strong></span>
+        <div class="d-flex flex-wrap gap-2 mb-3" role="group" aria-label="Pilih durasi sewa">
+          {% if product.price_6h %}
+          <button type="button" class="duration-pill" data-duration="6h" data-price="{{ product.price_6h|float }}" data-unit="/ 6 jam" data-label="Harga / 6 Jam">6 Jam: <strong>{{ product.price_6h|rp }}</strong></button>
+          {% endif %}
+          {% if product.price_12h %}
+          <button type="button" class="duration-pill" data-duration="12h" data-price="{{ product.price_12h|float }}" data-unit="/ 12 jam" data-label="Harga / 12 Jam">12 Jam: <strong>{{ product.price_12h|rp }}</strong></button>
+          {% endif %}
+          <button type="button" class="duration-pill active" data-duration="24h" data-price="{{ product.price_per_day|float }}" data-unit="/ hari" data-label="Harga / Hari">24 Jam: <strong>{{ product.price_per_day|rp }}</strong></button>
         </div>
         {% set avail = product.ready_stock > 0 and product.is_active %}
         <div class="product-availability {{ 'available' if avail else 'unavailable' }} mb-4">
@@ -60,15 +64,17 @@
 
         {% if avail %}
           {% if is_customer %}
-          <form action="{{ url_for('customer.booking') }}" method="GET" class="rf-card p-4">
+          <form action="{{ url_for('customer.booking') }}" method="GET" class="rf-card p-4" id="detailBookingForm">
             <input type="hidden" name="product_id" value="{{ product.id }}">
+            <input type="hidden" name="duration_type" id="selectedDuration" value="24h">
             <div class="row g-3">
               <div class="col-12 col-sm-6"><label class="rf-label">Tanggal Mulai</label><input type="date" name="start_date" id="start_date" class="rf-input" required min="{{ today }}" value="{{ today }}"></div>
-              <div class="col-12 col-sm-6"><label class="rf-label">Tanggal Selesai</label><input type="date" name="end_date" id="end_date" class="rf-input" required min="{{ today }}" value="{{ today }}"></div>
-              <div class="col-6"><label class="rf-label">Jumlah</label><input type="number" name="quantity" class="rf-input" value="1" min="1" max="{{ product.stock }}"></div>
-              <div class="col-6"><label class="rf-label">Harga / Hari</label><div class="rf-input" style="background:var(--gray-50);">{{ product.price_per_day|rp }}</div></div>
+              <div class="col-12 col-sm-6" id="endDateWrap"><label class="rf-label">Tanggal Selesai</label><input type="date" name="end_date" id="end_date" class="rf-input" required min="{{ today }}" value="{{ today }}"></div>
+              <div class="col-12 col-sm-6 d-none" id="startTimeWrap"><label class="rf-label">Jam Mulai</label><input type="time" name="start_time" id="start_time" class="rf-input" value="09:00"></div>
+              <div class="col-6"><label class="rf-label">Jumlah</label><input type="number" name="quantity" id="detailQty" class="rf-input" value="1" min="1" max="{{ product.ready_stock }}"></div>
+              <div class="col-6"><label class="rf-label" id="detailPriceLabel">Harga / Hari</label><div class="rf-input" id="detailPriceBox" style="background:var(--gray-50);font-weight:700;font-variant-numeric:tabular-nums;">{{ product.price_per_day|rp }}</div></div>
             </div>
-            <button type="submit" class="btn-rf-primary w-100 mt-3"><i class="bi bi-calendar-check"></i> Lanjut ke Booking</button>
+            <button type="submit" class="btn-rf-primary w-100 mt-3 justify-content-center"><i class="bi bi-calendar-check"></i> Lanjut ke Booking</button>
           </form>
           {% else %}
           <div class="rf-card p-4 text-center">
@@ -103,4 +109,84 @@
   </div>
 </div>
 {% include 'partials/footer.html' %}
+{% endblock %}
+{% block extra_scripts %}
+<script>
+(function(){
+  const pills = document.querySelectorAll('.duration-pill');
+  const mainPrice = document.getElementById('detailMainPrice');
+  const mainUnit = document.getElementById('detailMainUnit');
+  const durInput = document.getElementById('selectedDuration');
+  const endWrap = document.getElementById('endDateWrap');
+  const timeWrap = document.getElementById('startTimeWrap');
+  const startEl = document.getElementById('start_date');
+  const endEl = document.getElementById('end_date');
+  const qtyEl = document.getElementById('detailQty');
+  const priceLabel = document.getElementById('detailPriceLabel');
+  const priceBox = document.getElementById('detailPriceBox');
+  const rp = n => 'Rp ' + Math.round(n || 0).toLocaleString('id-ID');
+
+  let activePill = document.querySelector('.duration-pill.active') || pills[pills.length - 1];
+
+  function updateSummary(){
+    if (!activePill) return;
+    const dur = activePill.dataset.duration;
+    const unitPrice = parseFloat(activePill.dataset.price || '0');
+    const unitText = activePill.dataset.unit || '/ hari';
+    const labelText = activePill.dataset.label || 'Harga / Hari';
+    const isHourly = dur === '6h' || dur === '12h';
+
+    if (mainPrice) mainPrice.textContent = rp(unitPrice);
+    if (mainUnit) mainUnit.textContent = unitText;
+
+    if (endWrap && timeWrap) {
+      endWrap.classList.toggle('d-none', isHourly);
+      timeWrap.classList.toggle('d-none', !isHourly);
+      if (endEl) {
+        endEl.required = !isHourly;
+        if (isHourly && startEl?.value) endEl.value = startEl.value;
+      }
+    }
+
+    const qty = Math.max(1, parseInt(qtyEl?.value || '1', 10));
+    let days = 1;
+    if (!isHourly && startEl?.value && endEl?.value) {
+      const diff = Math.floor((new Date(endEl.value) - new Date(startEl.value)) / 86400000) + 1;
+      days = Math.max(1, isNaN(diff) ? 1 : diff);
+    }
+
+    if (durInput) {
+      durInput.value = (!isHourly && days > 1) ? 'daily' : dur;
+    }
+    if (priceLabel) {
+      priceLabel.textContent = (!isHourly && days > 1) ? `Estimasi (${days} hari)` : labelText;
+    }
+    if (priceBox) {
+      const total = unitPrice * (isHourly ? 1 : days) * qty;
+      priceBox.textContent = rp(total);
+    }
+  }
+
+  pills.forEach(btn => {
+    btn.addEventListener('click', () => {
+      pills.forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      activePill = btn;
+      updateSummary();
+    });
+  });
+
+  startEl?.addEventListener('change', () => {
+    if (endEl) {
+      endEl.min = startEl.value;
+      if (!endEl.value || endEl.value < startEl.value) endEl.value = startEl.value;
+    }
+    updateSummary();
+  });
+  endEl?.addEventListener('change', updateSummary);
+  qtyEl?.addEventListener('input', updateSummary);
+  qtyEl?.addEventListener('change', updateSummary);
+  updateSummary();
+})();
+</script>
 {% endblock %}

@@ -609,6 +609,37 @@ img { max-width: 100%; height: auto; display: block; }
 }
 .product-availability.available { color: var(--success); }
 .product-availability.unavailable { color: var(--danger); }
+
+/* Interactive duration pills on product detail */
+.duration-pill {
+  appearance: none;
+  border: 1px solid var(--gray-200);
+  background: var(--white);
+  color: var(--navy);
+  font-size: .82rem;
+  font-weight: 500;
+  padding: .46rem .82rem;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all .18s ease;
+  font-variant-numeric: tabular-nums;
+}
+.duration-pill strong { font-weight: 700; }
+.duration-pill:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+  transform: translateY(-1px);
+}
+.duration-pill.active {
+  background: var(--teal-tint, #D7F3F6);
+  color: var(--primary-dark, #167672);
+  border-color: rgba(31, 155, 150, .45);
+  box-shadow: 0 2px 8px rgba(31, 155, 150, .14);
+}
+.duration-pill:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
 .btn-book-now {
   width: 100%; padding: .65rem;
   background: linear-gradient(135deg, var(--blue), var(--blue-dark));
