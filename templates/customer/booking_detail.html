@@ -49,11 +49,33 @@
                 <p style="color:var(--gray-400);">Belum ada bukti pembayaran.</p>
                 {% if booking.status == 'pending' %}
                 <div class="alert alert-warning py-2 px-3 mb-3" style="font-size:.82rem;">
-                  <i class="bi bi-clock-history me-1"></i>Harap upload bukti pembayaran dalam <strong>{{ timeout_hours }} jam</strong> setelah booking dibuat, jika tidak booking akan <strong>otomatis dibatalkan</strong> dan jadwal unit dibuka kembali.
+                  <i class="bi bi-clock-history me-1"></i>Harap transfer &amp; upload bukti pembayaran dalam <strong>{{ timeout_hours }} jam</strong> setelah booking dibuat, jika tidak booking akan <strong>otomatis dibatalkan</strong> dan jadwal unit dibuka kembali.
                 </div>
                 {% endif %}
                 {% if booking.status in ('pending','confirmed') %}
-                <a href="{{ url_for('customer.payments', booking_id=booking.id) }}" class="btn-rf-primary" style="font-size:.85rem;"><i class="bi bi-upload"></i> Upload Bukti Bayar</a>
+                {% set wa_raw = (tenant_bank.whatsapp or '')|replace(' ','')|replace('-','')|replace('+','') %}
+                {% set wa_num = ('62' ~ wa_raw[1:]) if wa_raw.startswith('0') else wa_raw %}
+                {% if tenant_bank.bank and tenant_bank.account %}
+                <div class="p-3 rounded-4 mb-3" style="background:#F0FAF9;border:1px solid #CBEBE8;">
+                  <div style="font-size:.76rem;font-weight:700;color:#165C59;text-transform:uppercase;letter-spacing:.03em;margin-bottom:.35rem;">Rekening Tujuan Transfer ({{ tenant_bank.name }})</div>
+                  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+                    <div>
+                      <div style="font-size:1.08rem;font-weight:800;color:var(--navy);font-variant-numeric:tabular-nums;">{{ tenant_bank.bank }} · <span id="copyAcctNum">{{ tenant_bank.account }}</span></div>
+                      <div style="font-size:.84rem;color:var(--gray-500);">a.n. <strong>{{ tenant_bank.holder }}</strong></div>
+                    </div>
+                    <button type="button" class="btn btn-sm rounded-pill px-3" style="background:#fff;border:1px solid #BCE5E3;color:#165C59;font-weight:600;" onclick="navigator.clipboard.writeText(document.getElementById('copyAcctNum').textContent.trim());this.innerHTML='<i class=\'bi bi-check2\'></i> Tersalin';setTimeout(()=>this.innerHTML='<i class=\'bi bi-copy\'></i> Salin',1800);"><i class="bi bi-copy"></i> Salin</button>
+                  </div>
+                </div>
+                {% else %}
+                <div class="p-3 rounded-4 mb-3" style="background:#F8FAFC;border:1px dashed #CBD5E1;">
+                  <div style="font-size:.86rem;font-weight:700;color:var(--navy);margin-bottom:.25rem;"><i class="bi bi-info-circle me-1" style="color:var(--primary);"></i>Rekening toko belum diatur oleh {{ tenant_bank.name }}</div>
+                  <div style="font-size:.82rem;color:var(--gray-500);">Silakan hubungi admin toko untuk mendapatkan nomor rekening / QRIS tujuan transfer, lalu upload bukti bayar di bawah ini.</div>
+                  {% if wa_num %}
+                  <a href="https://wa.me/{{ wa_num }}?text={{ ('Halo ' ~ tenant_bank.name ~ ', saya ingin konfirmasi pembayaran untuk booking #' ~ booking.booking_code ~ ' sejumlah ' ~ (booking.total_amount|rp))|urlencode }}" target="_blank" rel="noopener" class="btn btn-sm rounded-pill mt-2" style="background:#1F9B96;color:#fff;font-weight:600;padding:.4rem .9rem;"><i class="bi bi-whatsapp me-1"></i>Tanya Rekening via WhatsApp</a>
+                  {% endif %}
+                </div>
+                {% endif %}
+                <a href="{{ url_for('customer.payments', booking_id=booking.id) }}" class="btn-rf-primary" style="font-size:.86rem;border-radius:999px;"><i class="bi bi-upload"></i> Upload Bukti Bayar</a>
                 {% endif %}
               {% endif %}
               {% if booking.status == 'cancelled' and booking.cancel_reason %}
@@ -75,7 +97,10 @@
             <div class="d-flex justify-content-between mb-1"><span>Subtotal</span><span>{{ booking.subtotal|rp }}</span></div>
             <div class="d-flex justify-content-between mb-1"><span>Biaya Antar (Ongkir)</span><span>{{ (booking.delivery_fee or 0)|rp }}</span></div>
             <div class="d-flex justify-content-between mb-2"><span>Deposit</span><span>{{ booking.deposit|rp }}</span></div>
-            <div class="booking-total"><div class="total-label">Total</div><div class="total-amount">{{ booking.total_amount|rp }}</div></div>
+            <div class="d-flex justify-content-between align-items-center gap-2 px-3 py-3 rounded-4 mt-2" style="background:linear-gradient(135deg,#E7F7F6 0%,#D7F3F6 100%);border:1px solid #BCE5E3;">
+              <span style="font-size:.8rem;font-weight:700;color:#165C59;">Total Bayar</span>
+              <span style="font-size:1.38rem;font-weight:800;color:#14233C;font-family:'Plus Jakarta Sans',sans-serif;font-variant-numeric:tabular-nums;">{{ booking.total_amount|rp }}</span>
+            </div>
           </div>
         </div>
       </div>

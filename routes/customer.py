@@ -244,7 +244,22 @@ def booking_detail(booking_id: int):
         {"bid": booking_id},
     )
     timeout_hours = max(1, int(re.sub(r"[^0-9]", "", get_tenant_setting(int(bk["tenant_id"]), "payment_timeout_hours", "2")) or "2"))
-    return render_template("customer/booking_detail.html", booking=bk, items=items, payment=payment, timeout_hours=timeout_hours)
+    tid = int(bk["tenant_id"])
+    tenant_bank = {
+        "name": bk["tenant_name"],
+        "bank": get_tenant_setting(tid, "bank_name", "").strip(),
+        "account": get_tenant_setting(tid, "bank_account", "").strip(),
+        "holder": get_tenant_setting(tid, "bank_holder", bk["tenant_name"]).strip() or bk["tenant_name"],
+        "whatsapp": get_tenant_setting(tid, "contact_whatsapp", "").strip() or get_tenant_setting(tid, "contact_phone", "").strip(),
+    }
+    return render_template(
+        "customer/booking_detail.html",
+        booking=bk,
+        items=items,
+        payment=payment,
+        timeout_hours=timeout_hours,
+        tenant_bank=tenant_bank,
+    )
 
 
 @customer_bp.route("/payments", methods=["GET", "POST"])
@@ -311,9 +326,10 @@ def payments():
         if tid not in tenant_banks:
             tenant_banks[tid] = {
                 "name": pb["tenant_name"],
-                "bank": get_tenant_setting(tid, "bank_name", "-"),
-                "account": get_tenant_setting(tid, "bank_account", "-"),
-                "holder": get_tenant_setting(tid, "bank_holder", pb["tenant_name"]),
+                "bank": get_tenant_setting(tid, "bank_name", "").strip(),
+                "account": get_tenant_setting(tid, "bank_account", "").strip(),
+                "holder": get_tenant_setting(tid, "bank_holder", pb["tenant_name"]).strip() or pb["tenant_name"],
+                "whatsapp": get_tenant_setting(tid, "contact_whatsapp", "").strip() or get_tenant_setting(tid, "contact_phone", "").strip(),
             }
 
     return render_template(
